@@ -1,3 +1,6 @@
+Simulation du menu, V1.3, relancee depuis ce depot le 22/12/2026, en 4 groupes isoles (SIM_ISOLE=1 unshare --pid).
+
+##### groupe 1
 == cas next : Page suivante -> KOReader
    ok   : customrun rend la main immediatement
    ok   : customrun renomme (une seule fois)
@@ -65,18 +68,8 @@
    ok   : filet de securite
    ok   : MainApp relance
    ok   : MainApp tourne a la fin
-== cas signal : menu_demarrage.sh tue (SIGTERM) pendant le menu -> MainApp relance
-   ok   : signal journalise
-   ok   : MainApp relance
-   ok   : MainApp tourne a la fin
-== cas lanceur_seul : lancer_koreader.sh seul (depuis telnet, MainApp actif) : non-regression
-   ok   : environnement sauve par le lanceur
-   ok   : MainApp arrete par le lanceur
-   ok   : KOReader lance sans MainApp
-   ok   : MainApp relance avec son environnement
-   ok   : MainApp tourne a la fin
 
-=== RESUME : 14 cas reussis, 0 en echec
+=== RESUME : 12 cas reussis, 0 en echec
   ok    next
   ok    prev
   ok    delai
@@ -89,6 +82,291 @@
   ok    kill9
   ok    double
   ok    lanceur_refuse
+
+##### groupe 2
+-rwxr-xr-x    1 root     root        137356 Dec 22 20:17 menu_e60
+301ea0e7574f68233efe89b8cf06f251  menu_e60
+== cas signal : menu_demarrage.sh tue (SIGTERM) pendant le menu -> MainApp relance
+   ok   : signal journalise
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas lanceur_seul : lancer_koreader.sh seul (depuis telnet, MainApp actif) : non-regression
+   ok   : environnement sauve par le lanceur
+   ok   : MainApp arrete par le lanceur
+   ok   : KOReader lance sans MainApp
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+== cas notes : Entree -> Notes, un trait, bouton Retour
+   ok   : temoin : pendant Notes, /home est bien vu occupe
+   ok   : menu a trois choix demande
+   ok   : choix Notes
+   ok   : message de lancement affiche
+   ok   : lanceur : MainApp deja arrete, mainapp.env conserve
+   ok   : Wi-Fi coupe car il tenait le stylet
+   ok   : Notes lance sans MainApp ni wpa_supplicant
+   ok   : page enregistree (1 trait)
+   ok   : code 0
+   ok   : tsp2ev arrete avant la relance
+   ok   : stylet repris par MainApp
+   ok   : filet de securite inutile
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_autres11 : Notes installe, touche 11 : choix d'origine inchange
+   ok   : KOReader
+   ok   : Notes non lance
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_autres19 : Notes installe, touche 19 : choix d'origine inchange
+   ok   : Samsung
+   ok   : Notes non lance
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_delai : Notes installe, Entree relachee ou maintenue seulement, puis 10 s -> Samsung
+   ok   : trois choix, delai de 10 s
+   ok   : delai ecoule : Samsung
+   ok   : Notes non lance
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_plantage : notes_e60 plante (SIGSEGV)
+   ok   : plantage journalise
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_sans_lancer_notes.sh : lancer_notes.sh absent : menu a deux choix, Entree ignoree
+   ok   : deux choix demandes
+   ok   : ecran identique au menu a deux choix de la V1.2.2
+   ok   : touche 10 recue mais ignoree
+   ok   : delai ecoule : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_sans_notes_e60 : notes_e60 absent : menu a deux choix, Entree ignoree
+   ok   : deux choix demandes
+   ok   : ecran identique au menu a deux choix de la V1.2.2
+   ok   : touche 10 recue mais ignoree
+   ok   : delai ecoule : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+
+=== RESUME : 9 cas reussis, 0 en echec
   ok    signal
   ok    lanceur_seul
-exit=0
+  ok    notes
+  ok    notes_autres11
+  ok    notes_autres19
+  ok    notes_delai
+  ok    notes_plantage
+  ok    notes_sans_lancer_notes.sh
+  ok    notes_sans_notes_e60
+
+##### groupe 3
+== cas notes_lanceur_disparu : lancer_notes.sh disparait pendant le menu
+   ok   : choix Notes
+   ok   : filet de securite
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_refus : lancer_notes.sh refuse (verrou) -> filet de securite
+   ok   : refus du lanceur
+   ok   : filet de securite
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_stylet_refuse : tsp2ev refuse de demarrer
+   ok   : Notes pas lance
+   ok   : aucun dessin de Notes
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_stylet_occupe : stylet jamais libre (code 1)
+   ok   : Notes pas lance
+   ok   : aucun dessin de Notes
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_signal : SIGTERM a menu_demarrage.sh pendant Notes : Notes continue, puis Retour
+   ok   : Notes tourne encore
+   ok   : MainApp non relance pendant Notes
+   ok   : signal traite apres le lanceur
+   ok   : page enregistree
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_signal_deux : SIGTERM a lancer_notes.sh et a menu_demarrage.sh
+   ok   : Notes arrete proprement
+   ok   : page enregistree
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_signal_refus : deux SIGTERM au menu, lanceur qui echoue sans relancer MainApp
+   ok   : signal journalise
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_lanceur_tue : lancer_notes.sh tue (kill -9) : notes_e60 et tsp2ev orphelins
+   ok   : notes_e60 arrete par SIGTERM
+   ok   : sans kill -9
+   ok   : page enregistree
+   ok   : tsp2ev arrete par SIGTERM
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas notes_relance_lente : MainApp relance par le lanceur mais lent a apparaitre : pas de second MainApp
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+
+=== RESUME : 9 cas reussis, 0 en echec
+  ok    notes_lanceur_disparu
+  ok    notes_refus
+  ok    notes_stylet_refuse
+  ok    notes_stylet_occupe
+  ok    notes_signal
+  ok    notes_signal_deux
+  ok    notes_signal_refus
+  ok    notes_lanceur_tue
+  ok    notes_relance_lente
+
+##### groupe 4
+-rwxr-xr-x    1 root     root        137356 Dec 22 20:17 menu_e60
+301ea0e7574f68233efe89b8cf06f251  menu_e60
+== cas notes_coince : notes_e60 bloque dans le pilote : MainApp n'est PAS relance (sinon liseuse figee)
+   ok   : blocage journalise
+   ok   : MainApp non relance
+   ok   : script termine, verrou supprime
+== cas notes_menu_off : MENU_OFF avec Notes installe
+   ok   : aucun journal, aucun dessin
+   ok   : MainApp jamais arrete
+== cas compat_ancien_bin10 : ancien menu_e60 + nouveau script, touche 10
+   ok   : Entree ignoree, delai : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas compat_ancien_bin11 : ancien menu_e60 + nouveau script, touche 11
+   ok   : KOReader
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas compat_ancien_bin19 : ancien menu_e60 + nouveau script, touche 19
+   ok   : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas compat_ancien_sh10 : nouveau menu_e60 + ancien script, touche 10
+   ok   : Entree ignoree, delai : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas compat_ancien_sh11 : nouveau menu_e60 + ancien script, touche 11
+   ok   : KOReader
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+== cas compat_ancien_sh19 : nouveau menu_e60 + ancien script, touche 19
+   ok   : Samsung
+   ok   : MainApp relance exactement une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : notes_e60 absent au lancement de MainApp
+   ok   : notes_e60 et tsp2ev arretes
+   ok   : verrous et FIFO supprimes
+   ok   : /home libre (aucun fichier ouvert, dossier courant ni programme)
+
+=== RESUME : 8 cas reussis, 0 en echec
+  ok    notes_coince
+  ok    notes_menu_off
+  ok    compat_ancien_bin10
+  ok    compat_ancien_bin11
+  ok    compat_ancien_bin19
+  ok    compat_ancien_sh10
+  ok    compat_ancien_sh11
+  ok    compat_ancien_sh19

@@ -1,0 +1,3 @@
+#!/usr/bin/env python3
+import sys, docx
+open(sys.argv[4], "w").write("\n".join(p.text for p in docx.Document(sys.argv[5]).paragraphs))

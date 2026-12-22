@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Simulateur d'osascript : execute le vrai moteur (logique.js + mac.js) avec de FAUX objets macOS.
+// Il verifie l'enchainement, PAS que macOS accepte ces appels.
+const fs = require('fs'), vm = require('vm');
+const [, , o1, o2, script, ...args] = process.argv;
+if (o1 !== '-l' || o2 !== 'JavaScript') process.exit(9);
+const panne = process.env.SIM_PANNE || '';
+const S = s => ({ v: s, isNil: () => false, get description() { return S(s); } });
+const nil = { isNil: () => true };
+const brut = x => x && x.v !== undefined ? x.v : x;
+const T = a => ({ isNil: () => false, get count() { return String(a.length); }, objectAtIndex: i => { if (!(i in a)) throw new Error('hors limites'); return a[i]; } });
+const D = b => ({ isNil: () => false, get length() { return String(b.length); }, base64EncodedStringWithOptions: () => S(b.toString('base64')),
+  writeToFileAtomically: p => { try { fs.writeFileSync(brut(p), b); return true; } catch (e) { return false; } } });
+const fauxTexte = (q, url) => {
+  const sim = JSON.parse(fs.readFileSync(process.env.SIM_VISION, 'utf8')), png = fs.readFileSync(url);
+  if (png.readUInt32BE(0) !== 0x89504e47) throw new Error('pas un PNG');
+  const larg = png.readUInt32BE(16), m = [2400, 1935, 1200, 1800].includes(larg) ? 0 : 0.15, k = 1 + 2 * m;
+  return (sim[q.usesLanguageCorrection ? '' : 'sans']).map(f => {
+    const b = [(f.x + m) / k, 1 - (f.y + f.h + m) / k, f.l / k, f.h / k], p = (x, y) => ({ x, y });
+    const o = { topCandidates: n => T(f.s.slice(0, n).map((s, i) => ({ string: S(s), confidence: i ? 0.3 : f.c }))),
+      topLeft: p(b[0], b[1] + b[3]), topRight: p(b[0] + b[2], b[1] + b[3]), bottomLeft: p(b[0], b[1]), bottomRight: p(b[0] + b[2], b[1]),
+      valueForKey: () => ({ description: S(`NSRect: {{${b[0]}, ${b[1]}}, {${b[2]}, ${b[3]}}}`) }) };
+    Object.defineProperty(o, 'boundingBox', { get() { if (panne.includes('boite')) throw new Error('structure non prise en charge'); return { origin: p(b[0], b[1]), size: { width: b[2], height: b[3] } }; } });
+    return o;
+  });
+};
+const $ = Object.assign(x => Array.isArray(x) ? Object.assign(T(x.map(e => typeof e === 'string' ? S(e) : e)), { a: x }) : S(x), {
+  NSData: { dataWithContentsOfFile: p => { try { return D(fs.readFileSync(brut(p))); } catch (e) { return nil; } },
+    alloc: { initWithBase64EncodedStringOptions: s => D(Buffer.from(brut(s), 'base64')) } },
+  NSURL: { fileURLWithPath: p => ({ p }) }, NSDictionary: { dictionary: {} },
+  NSMakeRange: (location, length) => ({ location, length }),
+  VNRecognizeTextRequest: { alloc: { get init() { return { isNil: () => false }; } } },
+  VNImageRequestHandler: { alloc: { initWithURLOptions: u => ({ performRequestsError: l => {
+    if (panne.includes('vision') || panne.includes('hd') && fs.readFileSync(u.p).readUInt32BE(16) === 2400) return false;
+    l.a.forEach(q => { if (q.recognitionLevel !== 0 || !q.recognitionLanguages) throw new Error('requete mal reglee'); q.results = T(fauxTexte(q, u.p)); }); return true; } }) } },
+  NSSpellChecker: { get sharedSpellChecker() { if (panne.includes('ortho')) throw new Error('indisponible'); return {
+    checkSpellingOfStringStartingAtLanguageWrapInSpellDocumentWithTagWordCount: s => ({ location: 0, length: { stylett: 7, lapun: 5 }[brut(s)] || 0 }),
+    guessesForWordRangeInStringLanguageInSpellDocumentWithTag: (r, s) => T((brut(s) === 'lapun' ? ['lapin', 'lapon'] : ['stylet']).map(S)) }; } },
+  PDFDocument: { alloc: { initWithURL: u => fs.existsSync(u.p) ? { isNil: () => false, pageCount: 1, string: S('(simulé)') } : nil } }
+});
+const ctx = vm.createContext({ $, ObjC: { import() {}, unwrap: brut } });
+try { vm.runInContext(fs.readFileSync(script, 'utf8'), ctx); ctx.argv = args; const r = vm.runInContext('run(argv)', ctx); if (r !== undefined) console.log(String(r)); }
+catch (e) { console.error('execution error: Error: ' + e.message + ' (-2700)'); process.exit(1); }

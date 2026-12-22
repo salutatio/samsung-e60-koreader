@@ -1,6 +1,6 @@
 # Journal des tests (chronologique)
 
-Étapes du projet, du 21 au 22 décembre 2026 (V0, V1, V1.1 puis V1.2). Les sections « Résultats détaillés » sont
+Étapes du projet, du 21 au 22 décembre 2026 (V0, V1, V1.1, V1.2 puis V1.3). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 
 ## Vue d'ensemble
@@ -32,6 +32,9 @@ reprises du journal de test tenu pendant les essais.
 | K6b (v0.4) | saut vers une charge de test, reset par watchdog | ✅ saut et reset, ❌ préparation de l'écran |
 | K6b (v0.5) | même essai, FIFO de l'UART0 coupée, délais d'écran allongés | ✅ |
 | K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ 2 essais sur 2 |
+| N1 | Notes sur la liseuse : écriture, outils, pages, mode doux puis mode rapide | ✅ |
+| N2 | menu à trois choix (Entrée → Notes) | ✅ (Prev non confirmé) |
+| N3 | conversion des notes sur Mac | ✅ (reconnaissance imparfaite) |
 
 ## Résultats détaillés
 
@@ -125,3 +128,14 @@ Détails : [noyau.md](noyau.md).
 - USB, cause trouvée : câble branché, `usb_state` passe à 1 mais `/home` n'est jamais démonté et `g_file_storage` jamais chargé. Seul occupant de `/home` : `telnet.sh` (v3). Script arrêté : le disque apparaît, dans le second noyau.
 - `telnet.sh` v4 (tourne depuis `/tmp`) installé : après un redémarrage complet, disque USB présent avec telnet actif. CORRIGÉ.
 - K6c, second essai, 17:04 : RÉUSSI. `customrun.sh` atteint à 3,59 s d'uptime, `tmr_atboot=1` noté par le second noyau, INFORM6 = `E60B0170`. Telnet v4 et disque USB actifs ensemble. Logo dessiné par-dessus l'accueil non effacé (sans gravité).
+
+### N1 à N3 – Notes, écriture au stylet (V1.3, 22/12)
+Détails : [notes.md](notes.md).
+- N1, mode doux : ioctl 276/293/300 ms (min/moy/max, n = 152), dernier point -> fin d'ioctl 276/346/586 ms. Retard ressenti : environ 0,5 s.
+- N1, mode rapide (`ePART_FASTEST` asynchrone, retenu par défaut) : 0/1/23 ms (n = 94) et 0/7/45 ms. Retard ressenti « plus court ». eFULL : 948 ms. Temps de noircissement physique non mesuré.
+- N1 : écriture, tailles, gomme à l'écran, Annuler, Nouv., enregistrement et retour à Samsung : OK. Trois pages créées avec Prev, Next et Nouv.
+- N2 : menu à trois choix, Notes et KOReader : OK. Disque USB « NO NAME » présent après Notes.
+- N3, premier essai (macOS 27.2) : diagnostic 20/20 ; txt, docx et pdf produits et contrôlés ; second lancement sans reconversion. Une page de 78 caractères : 7,7 % d'erreurs avec le rendu haute définition (réglage D), 14,1 % avec le PNG agrandi. Une ligne fausse annoncée avec une confiance de 1.00.
+- N3, second essai : trois pages converties sans échec. Un mot ajouté en bas d'une page a changé la lecture des cinq premières lignes, pourtant identiques au pixel près, dont une nettement moins bien lue.
+- NON confirmé explicitement : bout gomme du stylet, écriture très rapide sans trous, choix Prev du nouveau menu.
+- Sur PC, depuis ce dépôt : binaires reconstruits à l'identique ; menu 38 cas, Notes 14 cas, lanceur 12 cas, convertisseur 35 essais (faux outils macOS), aucun échec.

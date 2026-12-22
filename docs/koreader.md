@@ -35,7 +35,9 @@ préparation de ce dépôt) :
 |---|---|
 | `tsp2ev` (`src/tsp2ev/build.sh`) | `7024f98d89126360b655243fe1f6eb9e` |
 | `epdtest` (`src/epdtest/build.sh`) | `6eea9b48b899c180c34baf0abbf272da` |
-| `menu_e60` (`src/menu_e60/build.sh`, V1, voir [menu.md](menu.md)) | `301ea0e7574f68233efe89b8cf06f251` |
+| `menu_e60` (`src/menu_e60/build.sh`, V1.3, voir [menu.md](menu.md)) | `49dd61a87809f3b659d696346703ac93` |
+| `notes_e60` (`src/notes_e60/build.sh`, V1.3, voir [notes.md](notes.md)) | `3dfe09d0086a3dc295aeb7110a609c48` |
+| `tsp2ev_notes` (`src/tsp2ev_notes/build.sh`, V1.3, voir [stylet.md](stylet.md#variante-tsp2ev_notes-v13)) | `adffa0c999b34b6fabb00f63e3451ca1` |
 
 `src/tsp2ev/build.sh test` compile aussi un test unitaire de la traduction pour le PC
 (attendu : `TEST REUSSI (0 echec(s))`).
@@ -86,7 +88,8 @@ telnet (bloque la session).
 ## Revenir en arrière
 
 - Boutons seuls sans rien réinstaller : `KO_E60_STYLET=0` (ci-dessus).
-- Désinstaller : supprimer `/home/koreader` et `/home/E60`. Le système Samsung n'est
+- Désinstaller : supprimer `/home/koreader` et `/home/E60` (les pages de Notes sont à part, dans
+  `/home/Notes_E60`). Le système Samsung n'est
   jamais modifié (tout est dans `/home`).
 
 ## Paramètres de l'appareil côté KOReader (extrait)

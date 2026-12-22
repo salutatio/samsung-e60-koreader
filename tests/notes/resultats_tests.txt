@@ -1,0 +1,234 @@
+Essais de Notes, V1.3, relances depuis ce depot le 22/12/2026.
+
+##### test_notes.py (cas repartis en 2 groupes)
+== cas ecriture
+   ok    : tout ce qui est dessine est affiche (panneau = framebuffer)
+   ok    : noir et blanc purs (onde DU)
+   ok    : un seul rafraichissement complet, au demarrage
+   ok    : ecriture : ePART_FASTEST asynchrone seulement (138)
+   ok    : rectangles alignes et dans l'ecran
+   ok    : environ 30 ms ou plus entre deux ioctl (min 30)
+   ok    : epaisseurs selon taille et pression : [(1, 1), (2, 4), (3, 7), (5, 12)]
+   ok    : enregistrement automatique apres repos
+   ok    : PNG lisible : (600, 744) L, 7642 octets
+   ok    : PNG identique a l'ecran
+   ok    : fichier vectoriel complet (10 traits, lus 10)
+   ok    : points et bornes corrects
+   ok    : SIGTERM : sortie propre
+   ok    : page rouverte : dessin identique au pixel pres
+   ok    : page existante continuee
+      notes_e60: ioctl ecriture : n=6 min/moy/max = 0/0/1 ms
+      notes_e60: ioctl eFULL : n=2 min/moy/max = 0/0/1 ms
+      notes_e60: dernier point recu (tsp2ev) -> fin de l'ioctl : n=5 min/moy/max = 1/4/17 ms
+== cas precision
+   ok    : 2 x 400 points intacts
+   ok    : instants croissants (395 ms)
+== cas lent
+   ok    : rapide : 101 rafraichissements, ecran complet
+   ok    : rapide : points intacts, meme pendant un eFULL ([300, 300, 160])
+      ioctl ecriture : n=103 min/moy/max = 15/15/16 ms
+      ioctl eFULL : n=3 min/moy/max = 1252/1252/1253 ms
+      dernier point recu (tsp2ev) -> fin de l'ioctl : n=101 min/moy/max = 15/24/488 ms
+   ok    : direct : 13 rafraichissements, ecran complet
+   ok    : direct : points intacts, meme pendant un eFULL ([300, 300, 160])
+      ioctl ecriture : n=14 min/moy/max = 270/270/271 ms
+      ioctl eFULL : n=3 min/moy/max = 1252/1252/1253 ms
+      dernier point recu (tsp2ev) -> fin de l'ioctl : n=14 min/moy/max = 273/328/744 ms
+   ok    : doux : 13 rafraichissements, ecran complet
+   ok    : doux : points intacts, meme pendant un eFULL ([300, 300, 160])
+      ioctl ecriture : n=14 min/moy/max = 270/270/271 ms
+      ioctl eFULL : n=3 min/moy/max = 1252/1252/1253 ms
+      dernier point recu (tsp2ev) -> fin de l'ioctl : n=14 min/moy/max = 273/328/745 ms
+   ok    : gris : 5 rafraichissements, ecran complet
+   ok    : gris : points intacts, meme pendant un eFULL ([300, 300, 160])
+      ioctl ecriture : n=6 min/moy/max = 801/801/801 ms
+      ioctl eFULL : n=3 min/moy/max = 1252/1252/1252 ms
+      dernier point recu (tsp2ev) -> fin de l'ioctl : n=6 min/moy/max = 803/918/1275 ms
+== cas relachement
+   ok    : aucune ligne parasite entre deux traits
+   ok    : point aberrant isole ignore
+   ok    : 3 traits distincts
+== cas gomme
+   ok    : gomme a l'ecran
+   ok    : grande gomme (second appui)
+   ok    : annuler le coup de gomme
+   ok    : gomme physique (BTN_TOOL_RUBBER) puis plume
+   ok    : panneau = framebuffer apres gomme
+   ok    : passe de rattrapage apres repos (zone (0, 0, 600, 525))
+   ok    : PNG identique a l'ecran
+   ok    : coups de gomme conserves dans le fichier
+== cas annuler
+   ok    : 5 annulations : chaque etat retrouve exactement
+   ok    : annuler sur page vide : message
+   ok    : message efface ensuite
+   ok    : confirmation affichee
+   ok    : Garder : rien n'est efface
+   ok    : fenetre ouverte : ni trait, ni outil, ni page
+   ok    : Effacer : page blanche
+   ok    : annuler l'effacement
+   ok    : panneau = framebuffer
+   ok    : page effacee enregistree vide
+
+=== RESUME : 0 verifications en echec
+  ok    ecriture (8 s)
+  ok    precision (2 s)
+  ok    lent (43 s)
+  ok    relachement (2 s)
+  ok    gomme (7 s)
+  ok    annuler (10 s)
+== cas pages
+   ok    : page enregistree en la quittant
+   ok    : bouton Prev
+   ok    : case Prec.
+   ok    : deja a la premiere
+   ok    : bouton Next puis case Suiv.
+   ok    : deja a la derniere
+   ok    : un rafraichissement complet par changement de page (7)
+   ok    : rafraichissement a la demande (case Page, bouton Menu)
+   ok    : pas de pages vides en serie
+   ok    : changement de page stylet pose : le trait ne deborde pas
+   ok    : bouton Retour : quitter
+   ok    : noms triables, rien d'autre
+   ok    : pages intactes
+   ok    : page supprimee par USB : numerotation a trous acceptee
+   ok    : case Quitter
+== cas sigterm
+   ok    : SIGTERM en plein trait : trait enregistre
+   ok    : dernier affichage synchrone
+== cas brutal
+   ok    : sauvegarde automatique
+   ok    : kill -9 : seul le trait des 2 dernieres secondes manque
+   ok    : ecriture sans pause : 50 traits sur 64 deja enregistres
+   ok    : temporaire partiel ignore, page intacte
+   ok    : temporaire complet sans page : repris
+   ok    : page tronquee : traits entiers recuperes
+   ok    : original abime garde a cote
+   ok    : page reecrite complete
+   ok    : fichier illisible : page vide, pas de plantage
+== cas disque_plein
+   ok    : place suffisante : enregistre
+   ok    : espace verifie avant d'ecrire : message a l'ecran
+   ok    : ancienne version intacte
+   ok    : changement de page refuse tant que rien n'est enregistre
+   ok    : quitter : question posee
+   ok    : place liberee : enregistre, aucun trait perdu
+   ok    : creation de fichier impossible : signale
+   ok    : Quitter quand meme : code 4 (4)
+   ok    : aucun temporaire laisse
+   ok    : limite : premiere version ecrite
+   ok    : echec au milieu de l'ecriture : signale
+   ok    : version precedente intacte, temporaire supprime
+   ok    : SIGTERM sans pouvoir enregistrer : code 4
+== cas refus
+   ok    : option inconnue : code 1
+   ok    : sans FIFO : code 3
+   ok    : sans ecran : code 2
+   ok    : MainApp actif : code 5, rien de dessine
+== cas chaine
+   ok    : tsp2ev_notes compile avec des chemins de test
+   ok    : tsp2ev_notes demarre
+   ok    : gomme physique : efface a l'ecran
+   ok    : tsp2ev_notes : arret propre, FIFO supprimee
+   ok    : plume, gomme, plume : points intacts
+== cas volume
+   ok    : 150000 points : message Page pleine
+   ok    : tout est enregistre
+   ok    : PNG dense valide, 61225 octets ; traits 2036285 octets
+== cas apercu
+   ok    : rendu 4x : /tmp/e60sim_notesB/apercu/Notes_E60/page-0001.traits : 41 traits -> page-0001@4x.png (2400x2976)
+   ok    : rendu 4x conforme a l'ecran (288 pixels tres differents)
+
+=== RESUME : 0 verifications en echec
+  ok    pages (11 s)
+  ok    sigterm (1 s)
+  ok    brutal (18 s)
+  ok    disque_plein (19 s)
+  ok    refus (0 s)
+  ok    chaine (4 s)
+  ok    volume (3 s)
+  ok    apercu (10 s)
+
+##### simulation_lanceur.sh
+== cas normal : MainApp en etat A, un trait, bouton Retour
+   ok   : etat A verifie puis Wi-Fi arrete
+   ok   : notes_e60 lance sans MainApp
+   ok   : tsp2ev_notes avec gomme
+   ok   : code 0
+   ok   : page enregistree (1 trait)
+   ok   : tsp2ev arrete (code 0) AVANT la relance de MainApp
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas options : NOTES_OPTIONS et tsp2ev d'origine
+   ok   : strategie doux
+   ok   : tsp2ev d'origine sans option
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas echec : notes_e60 echoue tout de suite
+   ok   : code 2 journalise
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas plantage : notes_e60 tue brutalement (SIGSEGV)
+   ok   : plantage journalise
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas signal : SIGTERM au lanceur pendant Notes
+   ok   : notes_e60 arrete proprement
+   ok   : page enregistree
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas pas_etat_a : MainApp pas encore en etat A
+   ok   : abandon
+   ok   : MainApp jamais arrete
+   ok   : MainApp tourne
+   ok   : aucun dessin
+== cas stylet_occupe : stylet jamais libre apres l'arret de MainApp
+   ok   : Notes pas lance
+   ok   : aucun dessin
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas tsp_refuse : tsp2ev refuse de demarrer
+   ok   : Notes pas lance
+   ok   : aucun dessin
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+== cas absent : notes_e60 absent
+   ok   : erreur
+   ok   : MainApp jamais arrete
+   ok   : MainApp tourne
+   ok   : aucun dessin
+== cas verrou : lancer_koreader.sh deja en cours
+   ok   : refus
+   ok   : MainApp jamais arrete
+   ok   : MainApp tourne
+   ok   : aucun dessin
+   ok   : verrou d'autrui conserve
+== cas sans_mainapp : MainApp deja arrete (futur menu)
+   ok   : mainapp.env conserve
+   ok   : MainApp relance avec cet environnement
+   ok   : MainApp tourne
+== cas kill9 : MainApp ignore SIGTERM
+   ok   : kill -9 apres 5 s
+   ok   : MainApp relance une fois, avec son environnement
+   ok   : MainApp tourne
+   ok   : verrou et FIFO supprimes
+
+=== RESUME : 12 cas reussis, 0 en echec
+  ok    normal
+  ok    options
+  ok    echec
+  ok    plantage
+  ok    signal
+  ok    pas_etat_a
+  ok    stylet_occupe
+  ok    tsp_refuse
+  ok    absent
+  ok    verrou
+  ok    sans_mainapp
+  ok    kill9

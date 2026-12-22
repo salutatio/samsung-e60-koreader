@@ -1,0 +1,106 @@
+Essais du convertisseur SANS Mac (faux outils macOS), relances depuis ce depot le 22/12/2026.
+
+ok    rendu identique au pixel pres a traits2png.py : 10 rendus de 5 pages (0 fichiers abimes refuses des deux cotes)
+ok    page d'essai du diagnostic valide
+ok    marges et echelles : dimensions justes
+ok    deflate relu par zlib, base64 et UTF-8 : 300 cas aleatoires
+ok    ordre de lecture, paragraphes, mots douteux, taux d'erreur, marges
+ok    premiere conversion de 3 pages
+ok    resume : variantes, mots douteux, suggestions
+ok    txt fidele, non corrige, paragraphes
+ok    texte regroupe
+ok    liseuse inchangee (contenu et dates)
+ok    copie : seulement les vraies pages
+ok    docx relus par python-docx
+ok    pdf relus par pypdf strict, pdftotext et pdftoppm ; texte cherchable
+ok    pdf : texte invisible a la place de l'ecriture
+ok    relance : rien n'est refait
+ok    correction de l'utilisateur conservee
+ok    page modifiee : une seule reconversion
+ok    ancienne page et texte corrige gardes
+ok    versions de meme date : aucune ecrasee
+ok    --marquer : commentaires valides ; reglage N accepte
+ok    positions justes malgre les marges
+ok    docx ouvert par LibreOffice : Toutes_les_notes
+ok    docx ouvert par LibreOffice : page-0002
+Liseuse : 3 page(s), 0 nouvelle(s), 0 modifiée(s).
+Comparaison de 14 réglages sur page-0001
+  A  image liseuse agrandie, correction, fr : 3 passage(s)
+  B  image liseuse agrandie, SANS correction, fr : 3 passage(s)
+  C  image liseuse agrandie, correction, fr+en : 3 passage(s)
+  D  rendu HD x4, correction, fr : 3 passage(s)
+  E  rendu HD x4, SANS correction, fr : 3 passage(s)
+  F  rendu HD x4, correction, fr+en : 3 passage(s)
+  G  rendu HD x2, correction, fr : 3 passage(s)
+  H  rendu HD x3, correction, fr : 3 passage(s)
+  I  rendu HD x4, traits fixes 2 px, fr : 3 passage(s)
+  J  rendu HD x4, traits fixes 3 px, fr : 3 passage(s)
+  K  rendu HD x4, traits fixes 5 px, fr : 3 passage(s)
+  L  rendu HD x4, marges 15 %, fr : 3 passage(s)
+  M  rendu HD x2, traits fixes 3 px, marges 15 %, fr : 3 passage(s)
+  N  rendu HD x4, traits fixes 3 px, marges 15 %, fr+en : 3 passage(s)
+
+LIGNE PAR LIGNE (lettres = réglages donnant cette lecture ; confiance la plus haute)
+  ligne 1
+    ACDFGHIJKLMN   0.30  Le lapun & <moi>
+    BE             0.50  Le lapin & <moi>
+  ligne 2
+    ABCDEFGHIJKLMN 1.00  mange à 12 €.
+  ligne 3
+    ABCDEFGHIJKLMN 1.00  Cœur
+
+PAR RÉGLAGE, du meilleur au moins bon (taux d'erreur par caractère, sans tenir compte de la casse)
+  B    0.0 % d'erreur (0 sur 35), confiance moyenne 0.83, 2 ligne(s) sûre(s) sur 3 : image liseuse agrandie, SANS correction, fr
+  E    0.0 % d'erreur (0 sur 35), confiance moyenne 0.83, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, SANS correction, fr
+  A    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : image liseuse agrandie, correction, fr
+  C    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : image liseuse agrandie, correction, fr+en
+  D    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, correction, fr
+  F    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, correction, fr+en
+  G    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x2, correction, fr
+  H    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x3, correction, fr
+  I    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, traits fixes 2 px, fr
+  J    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, traits fixes 3 px, fr
+  K    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, traits fixes 5 px, fr
+  L    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, marges 15 %, fr
+  M    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x2, traits fixes 3 px, marges 15 %, fr
+  N    2.9 % d'erreur (1 sur 35), confiance moyenne 0.77, 2 ligne(s) sûre(s) sur 3 : rendu HD x4, traits fixes 3 px, marges 15 %, fr+en
+
+Pour convertir avec un réglage : --reglage LETTRE
+
+ok    --comparer : taux d'erreur sans casse, resultats non touches
+ok    --comparer : lectures cote a cote
+ok    --comparer sans .traits ni texte attendu
+ok    boundingBox : acces de secours
+ok    correcteur absent : conversion quand meme
+ok    rendu refuse par Vision : repli sur l'image agrandie
+ok    Vision en panne : echec annonce, anciens resultats gardes
+DIAGNOSTIC Notes E60, version 1 (la liseuse est seulement lue)
+[ OK  ] 1. version de macOS : simulateur
+[ OK  ] 2. outils de macOS : tous présents
+[ OK  ] 3. dossier de travail : écriture permise
+[ OK  ] 4. liseuse : 2 page(s) .traits lisible(s)
+[ OK  ] 5. JavaScript (osascript) : moteur JavaScript complet
+[ OK  ] 6. fichiers : écriture et relecture identiques (NSData)
+[ OK  ] 7. rendu haute définition : page 2400x2976 en 0.1 s, 94951 octets
+[ OK  ] 8. image acceptée par macOS : 2400x2976 lu par sips
+[ OK  ] 9. agrandissement de secours : sips -Z 2400 fonctionne
+[ OK  ] 10. chargement de Vision : framework chargé
+[ OK  ] 11. lecture du mot d'essai : lu « Le lapun & <moi> », confiance 0.30 (attendu : SALUT)
+[ OK  ] 12. anglais et correction : français + anglais et arrêt de la correction acceptés
+[ OK  ] 13. position des lignes, accès A : x=0.10 y=0.10 l=0.60 h=0.05 (attendu environ 0.16 0.26 0.62 0.12)
+[ OK  ] 14. position des lignes, accès B : x=0.10 y=0.10 l=0.60 h=0.05 (attendu environ 0.16 0.26 0.62 0.12)
+[ OK  ] 15. position des lignes, accès C : x=0.10 y=0.10 l=0.60 h=0.05 (attendu environ 0.16 0.26 0.62 0.12)
+[ OK  ] 16. suggestions d'orthographe : stylett -> stylet
+[ OK  ] 17. création docx et pdf : docx et pdf écrits
+[ OK  ] 18. archive docx : archive saine
+[ OK  ] 19. docx relu par macOS : relu : Page 1 / Le lapun & <moi> / mange à 12 €. / Cœur
+[ OK  ] 20. pdf relu par macOS : 1 page, texte cherchable : « (simulé) »
+
+20 essai(s) réussi(s) sur 20. Un seul des accès A, B, C suffit ; l'orthographe est facultative.
+
+ok    diagnostic complet
+ok    diagnostic : designe l'appel en panne
+ok    liseuse debranchee : travail sur les copies
+ok    deux volumes : choix demande
+ok    options
+35 essais reussis

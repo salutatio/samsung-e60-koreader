@@ -1,5 +1,5 @@
 /*
- * menu_e60 - menu de demarrage "KOReader ou Samsung" pour Samsung E60 (pilote s3c_epd)
+ * menu_e60 - menu de demarrage "KOReader, Samsung ou Notes" pour Samsung E60 (pilote s3c_epd)
  * Cible : S5PC100 (Cortex-A8), Linux 2.6.29.4, ARM EABI. Aucune libc (comme epdtest) :
  * appels systeme directs. Police bitmap 4 bits integree (font_data.h, DejaVu Sans Bold).
  *
@@ -9,6 +9,11 @@
  *                                     code 11 (Page suivante) -> sortie 10 (KOReader)
  *                                     code 19 (Page precedente) -> sortie 20 (Samsung)
  *                                     delai ecoule (defaut 10 s) -> sortie 30 (Samsung)
+ *   menu_e60 menu secondes notes    comme ci-dessus, avec un troisieme choix :
+ *                                     code 10 (Entree, centre du pave) -> sortie 40 (Notes)
+ *                                   Sans le mot "notes", l'ecran et les touches sont exactement
+ *                                   ceux de la version a deux choix (ancien menu_demarrage.sh) ;
+ *                                   l'ancien menu_e60 ignore ce mot et n'affiche que deux choix.
  *   menu_e60 message "ligne" [...]  ecran blanc + lignes centrees, rafraichissement complet
  *   menu_e60 effacer                ecran blanc, rafraichissement complet
  *   menu_e60 aide
@@ -286,24 +291,31 @@ static int show(void) {
 }
 
 /* ---- dessins ---- */
-static void dessin_menu(int secondes) {
+/* un choix : cadre plein (texte blanc) ou contour (texte noir) ; dy = position des 3 lignes */
+static void choix(int y0, int y1, int plein, const int dy[3], const char *nom, const char *bouton, const char *detail) {
+    if (plein) rect(40, y0, 559, y1, 0);
+    else frame(40, y0, 559, y1, 6, 0);
+    ctext(&font_grand, 40, 559, y0 + dy[0], nom, plein);
+    ctext(&font_moyen, 50, 549, y0 + dy[1], bouton, plein);
+    ctext(&font_petit, 50, 549, y0 + dy[2], detail, plein);
+}
+
+static void dessin_menu(int secondes, int notes) {
+    static const int dy2[3] = { 26, 96, 138 }, dy3[3] = { 8, 66, 102 };
     char pied[64]; const char *a = "Samsung automatiquement dans "; int n = 0, i;
     memset(img, 0xFF, FBSIZE);
     ctext(&font_grand, 20, 580, 40, "Démarrage", 0);
     ctext(&font_moyen, 20, 580, 104, "Quel logiciel lancer ?", 0);
     rect(40, 160, 559, 163, 0);
 
-    /* choix 1 : KOReader (cadre noir plein, texte blanc) */
-    rect(40, 200, 559, 380, 0);
-    ctext(&font_grand, 40, 559, 226, "KOReader", 1);
-    ctext(&font_moyen, 50, 549, 296, "bouton  Page suivante", 1);
-    ctext(&font_petit, 50, 549, 338, "(Next)", 1);
-
-    /* choix 2 : Samsung (cadre noir, fond blanc) */
-    frame(40, 420, 559, 600, 6, 0);
-    ctext(&font_grand, 40, 559, 446, "Samsung", 0);
-    ctext(&font_moyen, 50, 549, 516, "bouton  Page précédente", 0);
-    ctext(&font_petit, 50, 549, 558, "(Prev)", 0);
+    if (notes) {
+        choix(178, 320, 1, dy3, "KOReader", "bouton  Page suivante", "(Next)");
+        choix(334, 476, 0, dy3, "Samsung", "bouton  Page précédente", "(Prev)");
+        choix(490, 632, 0, dy3, "Notes", "bouton  Entrée", "(centre du pavé, clavier ouvert)");
+    } else {
+        choix(200, 380, 1, dy2, "KOReader", "bouton  Page suivante", "(Next)");
+        choix(420, 600, 0, dy2, "Samsung", "bouton  Page précédente", "(Prev)");
+    }
 
     /* pied : delai */
     for (i = 0; a[i]; i++) pied[n++] = a[i];
@@ -330,6 +342,7 @@ _Static_assert(sizeof(struct input_event) == 16, "input_event 16 octets");
 #define EV_KEY 1
 #define K_NEXT 11
 #define K_PREV 19
+#define K_ENTREE 10     /* releve sur la liseuse (docs/boutons.md) */
 
 static long now_ms(int *ok) {
     struct timespec t;
@@ -338,7 +351,7 @@ static long now_ms(int *ok) {
     return t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-static int attendre(int secondes) {
+static int attendre(int secondes, int notes) {
     const char *dev = getenv_(g_envp, "MENU_E60_EVENT");
     struct input_event ev[8];
     struct pollfd p;
@@ -380,6 +393,7 @@ static int attendre(int secondes) {
             say("menu_e60: touche "); sayn(ev[i].code); say("\n");
             if (ev[i].code == K_NEXT) { sys_close((int)fd); return 10; }
             if (ev[i].code == K_PREV) { sys_close((int)fd); return 20; }
+            if (notes && ev[i].code == K_ENTREE) { sys_close((int)fd); return 40; }
         }
     }
     sys_close((int)fd);
@@ -390,8 +404,9 @@ static int attendre(int secondes) {
 static int atoi_(const char *s) { int v = 0; while (*s >= '0' && *s <= '9') { v = v * 10 + (*s - '0'); if (v > 600) return 600; s++; } return v; }
 
 static void usage(void) {
-    say("usage : menu_e60 menu [secondes] | message \"ligne\" [...] | effacer | aide\n"
+    say("usage : menu_e60 menu [secondes [notes]] | message \"ligne\" [...] | effacer | aide\n"
         "  menu : sortie 10 = Page suivante (KOReader), 20 = Page precedente (Samsung),\n"
+        "         40 = Entree (Notes, seulement avec le mot notes),\n"
         "         30 = delai ecoule ; 2 = ecran inutilisable ; 3 = touches illisibles\n");
 }
 
@@ -402,11 +417,12 @@ int c_main(long *sp) {
     if (argc < 2 || streq(argv[1], "aide")) { usage(); return argc < 2 ? 1 : 0; }
     if (streq(argv[1], "menu")) {
         int s = argc > 2 ? atoi_(argv[2]) : 10, rc;
+        int notes = argc > 3 && streq(argv[3], "notes");
         if (s < 1) s = 10;
-        dessin_menu(s);
+        dessin_menu(s, notes);
         rc = show();
         if (rc) return rc;
-        return attendre(s);
+        return attendre(s, notes);
     }
     if (streq(argv[1], "message")) { dessin_message(argc - 2, argv + 2); return show(); }
     if (streq(argv[1], "effacer")) { memset(img, 0xFF, FBSIZE); return show(); }

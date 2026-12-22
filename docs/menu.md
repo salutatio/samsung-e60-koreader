@@ -1,31 +1,40 @@
-# Menu de démarrage « KOReader ou Samsung » (V1)
+# Menu de démarrage « KOReader, Samsung ou Notes » (V1, troisième choix en V1.3)
 
 À chaque démarrage complet, après l'écran d'accueil Samsung, la liseuse affiche un menu :
 
 - bouton **Page suivante** (Next) → **KOReader** ;
 - bouton **Page précédente** (Prev) → **interface Samsung** ;
+- bouton **Entrée** (centre du pavé, clavier ouvert) → **Notes** ([notes.md](notes.md)) ;
 - **aucune touche pendant 10 s** → interface Samsung (choix par défaut).
+
+Notes n'est proposé que si `E60/notes_e60` et `E60/lancer_notes.sh` sont présents et non vides.
+Sinon le menu garde ses deux choix d'origine, avec exactement le même écran.
 
 Le menu n'apparaît qu'après une **extinction complète** (appui long). Un appui court ne fait
 qu'une mise en veille : `rcS` ne s'exécute pas au réveil, donc pas de menu.
 
 Plus besoin de telnet ni d'ordinateur pour lancer KOReader. En quittant KOReader
-(menu → Exit), l'interface Samsung revient comme en V0.
+(menu → Exit) ou Notes (Quitter ou bouton Retour), l'interface Samsung revient.
+
+<p><img src="photos/menu_trois_choix.jpg" alt="Menu à trois choix, photo de l'écran" width="300"></p>
+
+*Photo de l'écran de la vraie liseuse, recadrée et redressée : le menu de la V1.3.*
 
 <p>
-<img src="photos/menu_demarrage_clavier.jpg" alt="Menu de démarrage sur la liseuse" width="300">
+<img src="photos/menu_demarrage_clavier.jpg" alt="Menu de démarrage à deux choix sur la liseuse" width="300">
 <img src="photos/lancement_koreader.jpg" alt="Lancement de KOReader" width="300">
 <img src="photos/retour_samsung.jpg" alt="Retour à l'interface Samsung" width="300">
 </p>
 
-*Photos de la vraie liseuse : le menu, l'écran affiché après Next, l'écran affiché avant
+*Photos de la vraie liseuse : le menu à deux choix (V1), l'écran affiché après Next, l'écran affiché avant
 le retour à l'interface Samsung.*
 
 Aperçus générés en simulation (image exacte écrite dans le framebuffer, convertie par
 `tests/menu/fb2png.py`) :
 
 <p>
-<img src="images/apercu_menu.png" alt="Aperçu du menu (simulation)" width="300">
+<img src="images/apercu_menu_notes.png" alt="Aperçu du menu à trois choix (simulation)" width="300">
+<img src="images/apercu_menu.png" alt="Aperçu du menu à deux choix, sans Notes (simulation)" width="300">
 <img src="images/apercu_message.png" alt="Aperçu du message (simulation)" width="300">
 </p>
 
@@ -36,6 +45,7 @@ Aperçus générés en simulation (image exacte écrite dans le framebuffer, con
 | `koreader-port/E60/menu_demarrage.sh` | `/home/E60/menu_demarrage.sh` | script du menu (attente, arrêt de MainApp, choix, relance) |
 | `src/menu_e60/` → `menu_e60` | `/home/E60/menu_e60` | programme C sans libc qui dessine le menu et lit les touches |
 | `koreader-port/E60/lancer_koreader.sh` | `/home/E60/lancer_koreader.sh` | lanceur de KOReader (nouvelle version, accepte MainApp déjà arrêté) |
+| `koreader-port/E60/lancer_notes.sh`, `notes_e60`, `tsp2ev_notes` | `/home/E60/` | Notes, facultatif ([notes.md](notes.md)) |
 | `scripts/Custom/customrun_menu_test.sh` | `/home/Custom/customrun.sh` | **phase 1** : essai unique (telnet + menu, une seule fois) |
 | `scripts/phase2/permarun.sh` | `/home/Custom/permarun.sh` | **phase 2** : menu à chaque démarrage |
 | `tests/menu/` | — | simulation sur PC (`simulation.sh`, `fb2png.py`, résultats) |
@@ -62,19 +72,22 @@ n'est jamais retardé ni bloqué.
 2. Sauvegarde de l'environnement de MainApp (`/proc/PID/environ` → `E60/mainapp.env`),
    puis arrêt de MainApp (SIGTERM, SIGKILL après 5 s). Si MainApp ne s'arrête pas :
    **abandon sans rien dessiner**.
-3. `menu_e60 menu 10` dessine le menu (rafraîchissement complet eFULL) puis lit
+3. `menu_e60 menu 10 notes` (sans `notes` si Notes n'est pas installé) dessine le menu (rafraîchissement complet eFULL) puis lit
    `/dev/input/event0`, ouvert seulement **après** l'affichage (les touches appuyées
    avant sont ignorées) :
-   code 11 (Next) → 10, code 19 (Prev) → 20, délai écoulé → 30.
+   code 11 (Next) → sortie 10, code 19 (Prev) → 20, code 10 (Entrée, seulement avec `notes`) → 40,
+   délai écoulé → 30.
    Chaque appel de `menu_e60` est surveillé : s'il ne rend pas la main à temps, il est
    tué et on revient à Samsung.
 4. Next : message « Lancement de KOReader / Veuillez patienter… », puis
    `lancer_koreader.sh` (qui coupe le Wi-Fi, lance `tsp2ev` et KOReader, et relance
-   MainApp à la sortie). Prev ou délai : message « Interface Samsung / Chargement… »,
+   MainApp à la sortie). Entrée : même principe avec `lancer_notes.sh`. Prev ou délai : message « Interface Samsung / Chargement… »,
    puis relance de MainApp avec son environnement d'origine.
 
 Quoi qu'il arrive après l'arrêt de MainApp (erreur, code inattendu, signal reçu),
-un `trap` relance MainApp ; un `menu_e60` encore présent est d'abord arrêté.
+un `trap` relance MainApp ; un `menu_e60` encore présent est d'abord arrêté. Seule exception : si
+`notes_e60` est impossible à arrêter, MainApp n'est **pas** relancé, car deux programmes d'affichage
+figeraient la liseuse. Il faut alors retirer la batterie.
 
 ### Règles de sécurité appliquées
 
@@ -116,6 +129,12 @@ réseau domestique de confiance).
 
 État : la phase 2 est **installée et validée** sur la liseuse de test (22 décembre 2026).
 
+### Passer à la version à trois choix (V1.3)
+
+Remplacer `E60/menu_e60` et `E60/menu_demarrage.sh`, puis ajouter les fichiers de Notes
+([notes.md](notes.md#installation)). `permarun.sh` ne change pas. En simulation, un mélange de
+l'ancien et du nouveau fonctionne aussi, avec deux choix seulement.
+
 ## Désactiver / désinstaller
 
 - **Désactiver sans rien supprimer** : créer le fichier vide `E60/MENU_OFF` sur le disque
@@ -143,26 +162,44 @@ réseau domestique de confiance).
 | Prev → Samsung | ✅ code 20, MainApp relancé |
 | Phase 2 (`permarun.sh`, permanent), après extinction complète | ✅ menu affiché, Next → KOReader, sortie code 0 |
 
-Les trois chemins (Next, Prev, délai) sont donc validés sur la liseuse.
+Les trois chemins (Next, Prev, délai) sont donc validés sur la liseuse avec le menu à deux choix.
+
+Avec le menu à trois choix (V1.3, 22 décembre 2026) :
+
+| Essai | Résultat |
+|---|---|
+| Affichage du menu à trois choix | ✅ |
+| Entrée → Notes, puis retour à Samsung | ✅ |
+| Next → KOReader | ✅ |
+| Prev → Samsung | pas confirmé explicitement ; réussi en simulation |
 
 ### Simulation sur PC
 
 `tests/menu/simulation.sh` rejoue le démarrage avec des bouchons (faux `rcS`, faux MainApp,
 faux `tsp2ev`, faux `luajit`, touches injectées par une FIFO, écran = fichier) ; le vrai
-binaire ARM `menu_e60` tourne sous `qemu-arm`. 14 cas : Next, Prev, délai, état A jamais
+binaire ARM `menu_e60` tourne sous `qemu-arm`. 38 cas. Les 14 d'origine : Next, Prev, délai, état A jamais
 atteint, écran en échec, touches en échec, `menu_e60` bloqué, fichiers absents, `MENU_OFF`,
 MainApp qui résiste à SIGTERM, double lancement, lanceur refusé, signal pendant le menu,
-non-régression du lancement depuis telnet. Résultat : **14 cas réussis, 0 en échec**
+non-régression du lancement depuis telnet. Les 24 nouveaux, avec les vrais `lancer_notes.sh` et
+`notes_e60` : choix Notes, plantage, lanceur absent ou tué, stylet refusé ou occupé, signaux,
+`notes_e60` impossible à arrêter, `/home` libre après Notes, mélange avec les fichiers de la V1.2.2.
+Résultat : **38 cas réussis, 0 en échec**
 ([resultats_simulation.txt](../tests/menu/resultats_simulation.txt)).
 
 ```sh
 sh src/menu_e60/build.sh                       # construit src/menu_e60/menu_e60
-cd tests/menu && busybox ash simulation.sh     # tous les cas (ou : ... simulation.sh next prev)
+sh src/notes_e60/build.sh                      # construit src/notes_e60/notes_e60
+SIM_ISOLE=1 unshare --pid --fork --mount-proc sh -c 'busybox ash tests/menu/simulation.sh; exit $?'
 ```
+
+Quelques cas seulement : `... simulation.sh next prev`. `unshare` (root) isole les processus ; sans
+lui, `notes_coince` est sauté. Pour lancer plusieurs groupes de cas en parallèle, donner à chacun
+son `unshare` et son `SIM_DIR`. Les cas `compat_*` et `notes_lanceur_absent` extraient l'ancien menu
+de l'historique git : il faut un clone complet et le compilateur croisé.
 
 Prérequis : `busybox`, `qemu-arm` (paquet `qemu-user`), Python 3 + Pillow pour
 `fb2png.py`. Ne pas lancer sur une machine où tourne un processus nommé `MainApp`
-(la simulation tue ceux qu'elle trouve).
+(sans `unshare`, la simulation tue ceux qu'elle trouve).
 
 ## Problèmes ouverts, non expliqués
 
@@ -180,11 +217,13 @@ Vus une seule fois chacun, à surveiller :
 
 ```sh
 sh src/menu_e60/build.sh
-# attendu : 301ea0e7574f68233efe89b8cf06f251  menu_e60
+# attendu : 49dd61a87809f3b659d696346703ac93  menu_e60
 ```
 
 Même chaîne que `epdtest`/`tsp2ev` (`arm-linux-gnueabi-gcc` 13.3.0, sans libc). Empreinte
-retrouvée à l'identique lors de la préparation de ce dépôt.
+retrouvée à l'identique lors de la préparation de ce dépôt. `menu_demarrage.sh` :
+`59232d63f2b230817633e8cbe24c53e3`. Version à deux choix (V1 à V1.2.2) : `menu_e60`
+`301ea0e7574f68233efe89b8cf06f251`, `menu_demarrage.sh` `592b543165e6d0f340d13e304e926bac`.
 
 La police est intégrée sous forme de glyphes bitmap 4 bits dans `font_data.h`, **fourni**
 dans le dépôt pour que la construction soit reproductible. Pour le régénérer (outil hôte,

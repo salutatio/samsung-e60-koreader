@@ -1,5 +1,5 @@
 #!/bin/sh
-# menu_demarrage.sh : menu de demarrage "KOReader ou Samsung" (Samsung E60, BusyBox 1.14 ash).
+# menu_demarrage.sh : menu de demarrage "KOReader, Samsung ou Notes" (Samsung E60, BusyBox 1.14 ash).
 #
 # Lance au demarrage, DETACHE (ne bloque jamais rcS) :
 #   setsid nohup /bin/sh /home/E60/menu_demarrage.sh </dev/null >/dev/null 2>&1 &
@@ -15,10 +15,14 @@
 #      MainApp impossible a arreter -> abandon SANS dessiner (dessiner avec MainApp actif fige
 #      la liseuse).
 #   3. menu (menu_e60) : Page suivante = KOReader, Page precedente = Samsung,
+#      Entree = Notes (propose seulement si notes_e60 et lancer_notes.sh sont presents),
 #      aucune touche pendant DELAI s = Samsung.
 #   4. KOReader : lancer_koreader.sh (qui relance MainApp a la sortie de KOReader).
+#      Notes : lancer_notes.sh (meme principe).
 #      Samsung, ou toute erreur : MainApp relance avec son environnement d'origine.
 #   Quoi qu'il arrive apres l'arret de MainApp (erreur, signal), MainApp est relance (trap).
+#   Seule exception : un programme Notes impossible a arreter (bloque dans le pilote de l'ecran) ;
+#   relancer MainApp ferait dessiner deux programmes a la fois et figerait la liseuse.
 # Journal : /home/E60/menu.log
 # Les variables MD_* ne servent qu'aux tests sur PC (chemins, delais) ; ne pas les definir.
 
@@ -30,10 +34,12 @@ MENU_OFF="$E60_DIR/MENU_OFF"
 MENU_BIN="$E60_DIR/menu_e60"
 TSP2EV="$E60_DIR/tsp2ev"
 LANCEUR="$E60_DIR/lancer_koreader.sh"
+NOTES_BIN="$E60_DIR/notes_e60"
+LANCEUR_NOTES="$E60_DIR/lancer_notes.sh"
 MAINAPP_ENV="$E60_DIR/mainapp.env"
 MAINAPP_DIR=${MD_MAINAPP_DIR:-/usr/local/Trolltech/QtEmbedded-4.5.1-arm/bin}
 LOCKDIR=${MD_LOCKDIR:-/tmp/menu_demarrage.lock}
-KO_LOCK=${LK_LOCK:-/tmp/lancer_koreader.pid}
+KO_LOCK=${LK_LOCK:-/tmp/lancer_koreader.pid}   # verrou commun a lancer_koreader.sh et lancer_notes.sh
 DELAI=${MD_DELAI:-10}               # secondes avant le choix automatique (Samsung)
 ATTENTE_MAX=${MD_ATTENTE_MAX:-90}   # attente maximale de l'etat A (secondes)
 PAS=${MD_PAS:-2}                    # intervalle de verification de l'etat A
@@ -61,23 +67,28 @@ fi
 echo $$ >"$LOCKDIR/pid"
 
 MAINAPP_ARRETE=0   # 1 = nous avons arrete MainApp : il faudra le relancer
-KO_EN_COURS=0      # 1 = lancer_koreader.sh tourne (c'est lui qui relance MainApp)
+EN_COURS=""        # nom du lanceur en cours (c'est lui qui relance MainApp en sortant)
 FIN_FAITE=0
 mp=""              # pid de menu_e60 en cours
+
+# parmi les pid donnes, ceux qui tournent. Ignore les processus termines (zombies, etat Z) :
+# un MainApp tue mais pas encore recupere par init ne doit ni bloquer la relance ni faire
+# croire qu'il tourne
+vivants() {
+    r=""
+    for q in $*; do
+        st="$(cut -d' ' -f3 "/proc/$q/stat" 2>/dev/null)"
+        [ -n "$st" ] && [ "$st" != "Z" ] && r="$r $q"
+    done
+    echo $r
+}
 
 mainapp_pids() {
     p="$(pidof MainApp 2>/dev/null)"
     if [ -z "$p" ]; then
         p="$(ps | grep '[M]ainApp' | sed 's/^ *//' | cut -d' ' -f1)"
     fi
-    # ignore les processus termines (zombies, etat Z) : un MainApp tue mais pas encore
-    # recupere par init ne doit ni bloquer la relance ni faire croire qu'il tourne
-    r=""
-    for q in $p; do
-        st="$(cut -d' ' -f3 "/proc/$q/stat" 2>/dev/null)"
-        [ -n "$st" ] && [ "$st" != "Z" ] && r="$r $q"
-    done
-    echo $r
+    vivants $p
 }
 
 relaunch_mainapp() {
@@ -104,10 +115,63 @@ relaunch_mainapp() {
     return 0
 }
 
-# Fin : relance MainApp si nous l'avons arrete et que KOReader ne s'en charge pas
+# attend au plus $1 s la fin des programmes nommes ensuite ; 0 = plus aucun
+attendre_noms() {
+    lim=$1; shift
+    tt=0
+    while [ -n "$(vivants $(pidof $* 2>/dev/null))" ]; do
+        [ $tt -ge "$lim" ] && return 1
+        sleep 1
+        tt=$((tt + 1))
+    done
+    return 0
+}
+
+# Filet de securite, apres la fin du lanceur $EN_COURS (termine, refuse ou tue) :
+# si MainApp n'est pas revenu, demande sa relance a fin().
+filet() {
+    # Le lanceur relance MainApp en arriere-plan et sort aussitot : laisser a MainApp le temps
+    # d'apparaitre, sinon on en lancerait un second.
+    tt=0
+    while [ -z "$(mainapp_pids)" ] && [ $tt -lt 4 ]; do
+        sleep 1
+        tt=$((tt + 1))
+    done
+    if [ -n "$(mainapp_pids)" ]; then
+        MAINAPP_ARRETE=0
+        return 0
+    fi
+    log "MainApp absent apres $EN_COURS : relance"
+    MAINAPP_ARRETE=1
+    [ "$EN_COURS" = lancer_notes.sh ] || return 0
+    # lancer_notes.sh tue brutalement : arreter ce qu'il a laisse, avant MainApp
+    if ! attendre_noms 0 notes_e60; then
+        log "notes_e60 tourne encore : SIGTERM (la page est enregistree)"
+        kill -TERM $(pidof notes_e60) 2>/dev/null
+        if ! attendre_noms 20 notes_e60; then
+            log "notes_e60 ne s'arrete pas -> kill -9"
+            kill -9 $(pidof notes_e60) 2>/dev/null
+            if ! attendre_noms 3 notes_e60; then
+                log "ERREUR : notes_e60 bloque dans le pilote de l'ecran : MainApp n'est PAS relance."
+                log "         Retirer la batterie puis redemarrer."
+                MAINAPP_ARRETE=0
+            fi
+        fi
+    fi
+    if ! attendre_noms 0 tsp2ev tsp2ev_notes; then
+        log "tsp2ev tourne encore : SIGTERM"
+        kill -TERM $(pidof tsp2ev tsp2ev_notes) 2>/dev/null
+        attendre_noms 15 tsp2ev tsp2ev_notes \
+            || log "ATTENTION : tsp2ev ne s'arrete pas, on ne le tue PAS (etat D). Redemarrer la liseuse."
+    fi
+}
+
+# Fin : relance MainApp si nous l'avons arrete et que le lanceur ne l'a pas fait
 fin() {
     [ "$FIN_FAITE" = 1 ] && return 0
     FIN_FAITE=1
+    # un second signal ne doit pas interrompre la relance ('' serait herite par MainApp)
+    trap ':' INT TERM
     # jamais menu_e60 et MainApp en meme temps : arreter un menu_e60 encore present
     if [ -n "$mp" ] && kill -0 "$mp" 2>/dev/null; then
         log "arret de menu_e60 encore present (pid $mp)"
@@ -115,7 +179,9 @@ fin() {
         sleep 2
         kill -9 "$mp" 2>/dev/null
     fi
-    if [ "$MAINAPP_ARRETE" = 1 ] && [ "$KO_EN_COURS" != 1 ]; then
+    # signal recu pendant KOReader ou Notes : ash ne le traite qu'une fois le lanceur termine
+    [ -n "$EN_COURS" ] && filet
+    if [ "$MAINAPP_ARRETE" = 1 ]; then
         relaunch_mainapp
     fi
     rm -rf "$LOCKDIR"
@@ -235,29 +301,37 @@ menu_borne() {   # menu_borne LIMITE_S args... ; code dans RC
     mp=""
 }
 
-log "affichage du menu ($MENU_BIN menu $DELAI)"
-menu_borne $((DELAI + 30)) menu "$DELAI"
-log "menu_e60 : code $RC (10 = KOReader, 20 = Samsung, 30 = delai ecoule, 2 = ecran, 3 = touches)"
+# Lance l'application choisie : lancer LANCEUR NOM. MainApp est deja arrete : le lanceur le
+# constate, garde mainapp.env tel que sauve ci-dessus, tient son propre journal
+# (koreader.log, notes.log) et relance MainApp en sortant.
+lancer() {
+    menu_borne 20 message "Lancement de $2" "Veuillez patienter..."
+    [ "$RC" = 0 ] || log "ATTENTION : message non affiche (code $RC)"
+    EN_COURS=${1##*/}
+    sh "$1" </dev/null >/dev/null 2>&1
+    log "$EN_COURS termine (code $?)"
+    filet
+    EN_COURS=""
+}
+
+# Notes : propose seulement si le programme et son lanceur sont presents (et non vides).
+# Un ancien menu_e60 ignore ce mot : il affiche alors deux choix.
+NOTES=""
+[ -s "$NOTES_BIN" ] && [ -s "$LANCEUR_NOTES" ] && NOTES=notes
+
+log "affichage du menu ($MENU_BIN menu $DELAI $NOTES)"
+menu_borne $((DELAI + 30)) menu "$DELAI" $NOTES
+log "menu_e60 : code $RC (10 = KOReader, 20 = Samsung, 40 = Notes, 30 = delai ecoule, 2 = ecran, 3 = touches)"
 CHOIX=$RC
 
 case "$CHOIX" in
     10)
         log "choix : KOReader"
-        menu_borne 20 message "Lancement de KOReader" "Veuillez patienter..."
-        [ "$RC" = 0 ] || log "ATTENTION : message non affiche (code $RC)"
-        KO_EN_COURS=1
-        MAINAPP_ARRETE=0    # c'est lancer_koreader.sh qui relance MainApp en sortant
-        # lancer_koreader.sh tient son propre journal (koreader.log). MainApp est deja arrete :
-        # il le constate et garde mainapp.env tel que sauve ci-dessus.
-        sh "$LANCEUR" </dev/null >/dev/null 2>&1
-        KRC=$?
-        KO_EN_COURS=0
-        log "lancer_koreader.sh termine (code $KRC)"
-        # filet de securite : si le lanceur a echoue sans relancer MainApp
-        if [ -z "$(mainapp_pids)" ]; then
-            log "MainApp absent apres lancer_koreader.sh : relance"
-            MAINAPP_ARRETE=1
-        fi
+        lancer "$LANCEUR" KOReader
+        ;;
+    40)
+        log "choix : Notes"
+        lancer "$LANCEUR_NOTES" Notes
         ;;
     20|30)
         if [ "$CHOIX" = 20 ]; then log "choix : Samsung"; else log "aucune touche : Samsung"; fi

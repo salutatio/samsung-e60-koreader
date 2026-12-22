@@ -144,3 +144,24 @@ détenteur. Liste d'origine :
 - Côté KOReader (`samsunge60/device.lua`) : FIFO ouverte en `O_RDWR|O_NONBLOCK`
   (jamais d'EOF si tsp2ev redémarre), événements anciens jetés à l'ouverture ; sans FIFO,
   KOReader démarre avec les boutons seuls (`isTouchDevice` désactivé).
+
+## Variante `tsp2ev_notes` (V1.3)
+
+`src/tsp2ev_notes/tsp2ev_notes.c` dérive de `tsp2ev.c` pour l'application Notes
+([notes.md](notes.md)). La politique de sécurité est inchangée. Deux options s'ajoutent, **après** le
+chemin de la FIFO ; sans elles, le comportement est celui de `tsp2ev` :
+
+- `--gomme` : signale le bout gomme du stylet (champ `gomme` non nul) par `EV_KEY`
+  `BTN_TOOL_RUBBER` (0x141) à 1 ou 0, avant le contact. Un changement de bout pendant le contact
+  produit d'abord un relâchement.
+- `--periode MS` : attente entre deux lectures à vide, de 1 à 50 ms (défaut 15 ; Notes utilise 5).
+
+```sh
+tsp2ev_notes --fifo /tmp/e60_tsp.fifo --gomme --periode 5
+```
+
+État : la gomme est vérifiée par le test unitaire et la chaîne simulée `tsp2ev_notes` → `notes_e60`.
+Sur l'appareil, l'écriture passe par ce programme et fonctionne, mais l'effacement avec le bout
+gomme n'est **pas encore confirmé explicitement**. KOReader garde `tsp2ev`, qui ignore la gomme.
+
+Construction : `sh src/tsp2ev_notes/build.sh`, md5 attendu `adffa0c999b34b6fabb00f63e3451ca1`.

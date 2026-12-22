@@ -44,8 +44,27 @@ framebuffer.
 | `refreshFastImp`, `refreshA2Imp` | ePART_SMOOTH | 0 |
 
 - Rectangles alignés horizontalement sur 8 px (2 px = 1 octet en 4 bpp).
-- `ePART_FASTEST` (asynchrone) volontairement inutilisé ; `async_mtd = 0` (ioctl synchrone).
+- `ePART_FASTEST` (asynchrone) volontairement inutilisé dans KOReader (Notes l'utilise, voir plus bas) ; `async_mtd = 0` (ioctl synchrone).
 - Le pilote hérite de `ffi/framebuffer_linux` (mmap, rotation logicielle gérée par KOReader).
+
+## Durées mesurées avec Notes (22 décembre 2026)
+
+Relevées par `notes_e60` dans `E60/notes.log`, en min / moy / max :
+
+| Mode de Notes | type, `async_mtd` | Durée de l'ioctl | Dernier point reçu → fin de l'ioctl |
+|---|---|---|---|
+| doux | `ePART_SMOOTH`, 0 | 276 / 293 / 300 ms (n = 152) | 276 / 346 / 586 ms |
+| rapide (défaut) | `ePART_FASTEST`, 1 | 0 / 1 / 23 ms (n = 94) | 0 / 7 / 45 ms |
+| rafraîchissement complet | `eFULL`, 0 | 948 ms | – |
+
+- **Mesuré** : le temps pendant lequel le programme est bloqué. Retard ressenti par l'utilisateur :
+  environ 0,5 s en mode doux, « plus court » en mode rapide.
+- **Non mesuré** : le temps de noircissement physique. En mode asynchrone, l'ioctl rend la main avant
+  la fin de l'affichage : 1 ms n'est pas un temps d'affichage.
+- **Lu dans le pilote** : `ePART_SMOOTH` et `ePART_FASTEST` utilisent une onde qui ne va que vers le
+  noir ou le blanc. Notes dessine donc sans gris.
+- **Hypothèse** : après une gomme ou une annulation, une mise à jour peut contredire la précédente
+  encore en cours ; d'où une passe de rattrapage après 0,4 s de repos.
 
 ## Outils de test
 
