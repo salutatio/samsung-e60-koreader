@@ -173,8 +173,8 @@ Vus une seule fois chacun, à surveiller :
   inconnue.
 - **Disque USB absent.** Pendant un démarrage avec le menu et telnet, le disque de la liseuse
   n'est pas apparu sur l'ordinateur. Il est revenu après désactivation du menu (`E60/MENU_OFF`)
-  et un redémarrage complet. Hypothèse **non vérifiée** : telnet, lancé depuis `/home`,
-  empêcherait le démontage de `/home`.
+  et un redémarrage complet. Cause très probable, reproduite et corrigée depuis : `telnet.sh`
+  (v3), lancé depuis `/home`, empêchait de le démonter ([telnet.md](telnet.md)).
 
 ## Construction de `menu_e60` et police
 

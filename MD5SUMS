@@ -9,4 +9,4 @@ fbed88f660a1bc0b5150a102cf9b71c3  koreader/ffi/framebuffer_s3cepd.lua
 b19482c17bdfc685ef4f844309320f47  koreader/frontend/device.lua
 938c0f40b928b6ccbf0b1357a6277eae  koreader/frontend/device/samsunge60/device.lua
 be469a16b463e4485312c31ee5693422  koreader/frontend/device/samsunge60/event_map.lua
-dd247911c4b5c60ef4abf32f42d80e00  Custom/telnet.sh
+6c118cc5fed164dc7d5a36bc4fb193cf  Custom/telnet.sh

@@ -19,23 +19,24 @@ redémarrage où l'on veut telnet.
 
 - `customrun.sh` : lance `telnet.sh` détaché (`setsid nohup … &`) et rend la main tout de
   suite, pour ne jamais bloquer le démarrage.
-- `telnet.sh` (v3) : démarre `telnetd -l /bin/sh -p 23` sur toutes les interfaces (le
+- `telnet.sh` (v4) : démarre `telnetd -l /bin/sh -p 23` sur toutes les interfaces (le
   Wi-Fi peut se connecter plus tard), le surveille pendant 60 min (relance s'il s'arrête),
-  note l'état du réseau dans `/home/Custom/telnet_info.txt` (5 premières minutes, lisible
-  par USB) puis dans `/tmp/telnet_info.txt`.
+  note l'état du réseau dans `/tmp/telnet_info.txt`. Il se recopie dans `/tmp` et tourne de
+  là : la v3, lancée depuis `/home`, le gardait occupé pendant 60 min, et la liseuse ne pouvait
+  plus le démonter pour partager son disque USB (cause vérifiée sur la liseuse).
 
 Les processus lancés depuis `rcS` reçoivent SIGHUP à la fin de `rcS` : d'où
 `setsid nohup` et `trap '' HUP`.
 
 Empreintes : `customrun.sh` `61198f0d2dc0fd6b6f8c502cb8e6bb7a`,
-`telnet.sh` `dd247911c4b5c60ef4abf32f42d80e00`.
+`telnet.sh` `6c118cc5fed164dc7d5a36bc4fb193cf`.
 
 ## Utilisation
 
 1. Copier les deux fichiers dans `Custom/` sur le disque USB de la liseuse.
 2. Éjecter, redémarrer, activer le Wi-Fi dans l'interface Samsung.
 3. Depuis l'ordinateur : `telnet <IP_DE_LA_LISEUSE>` (adresse visible dans
-   `Custom/telnet_info.txt` ou dans la box).
+   la box).
 
 > **Attention** : console root **sans mot de passe**. À n'utiliser que sur un réseau
 > domestique de confiance. Elle disparaît au redémarrage suivant (sauf si `customrun.sh`

@@ -260,8 +260,9 @@ passer aussi `LDFLAGS_BUILD_ID=` à `make`, et des `KCFLAGS` sans `-fno-pic`.
 
 - **Un seul essai K6c réussi**, pas encore répété. Seul le noyau d'origine de la liseuse a été
   relancé, pas encore un noyau modifié.
-- **USB** : le disque de la liseuse n'apparaît pas dans le second noyau. Cause non prouvée ; piste :
-  le contrôleur OTG mis au repos par le bit 4 de `quiesce`.
+- **USB** : fonctionne. Le disque n'apparaissait pas au premier essai, car notre `telnet.sh` (v3)
+  occupait `/home` ; script arrêté, il est apparu. Corrigé en v4 ([telnet.md](../../../docs/telnet.md)). La mise
+  au repos du contrôleur OTG avant le saut n'était pas en cause.
 - **Wi-Fi** : aucun point d'accès au début dans le second noyau, puis accès rétabli. Cause inconnue.
 - **Watchdog** : ne couvre probablement pas tout le démarrage du second noyau (section 3). Il n'est
   pas encore armé non plus pendant `device_shutdown` (étape 18).

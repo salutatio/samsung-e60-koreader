@@ -35,7 +35,7 @@ tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 | Stylet dans KOReader (toucher, glisser, appui long) via `tsp2ev` | ✅ |
 | Quitter KOReader → retour à l'interface Samsung | ✅ |
 | Date et heure système (horloge RTC corrigée) | ✅ |
-| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 réussi une fois avec `e60boot` v0.5, à répéter ; USB absent dans le second noyau |
+| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 réussi une fois avec `e60boot` v0.5, à répéter |
 
 **Limites connues de la V1.2**
 
@@ -54,8 +54,6 @@ tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 
 - Un démarrage est resté bloqué sur la barre de progression Samsung pleine ; un appui long a
   suffi pour redémarrer normalement. Cause inconnue.
-- Le disque USB n'est pas apparu une fois ; il est revenu après désactivation du menu et un
-  redémarrage complet. Cause non établie.
 
 ## Contenu du dépôt
 
@@ -151,14 +149,14 @@ KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/nu
 
 - ~~**V1** : menu au démarrage « KOReader ou Samsung »~~ : fait (Samsung par défaut après 10 s).
 - ~~**V1.1** : installation permanente du menu (phase 2), test du bouton Prev~~ : fait.
-- Comprendre les deux problèmes ouverts (démarrage bloqué, disque USB absent).
+- Comprendre le démarrage resté bloqué une fois.
 - Niveau de batterie dans KOReader.
 - Mise en veille / réveil.
 - Wi-Fi pendant KOReader (aujourd'hui coupé pour libérer le stylet).
 - Plus tard : gomme du stylet.
 - ~~**V1.2** : premier démarrage d'un second noyau depuis la mémoire vive~~ : fait une fois,
   expérimental ([docs/noyau.md](docs/noyau.md)).
-- Second noyau, dans l'ordre : corriger l'USB, répéter l'essai, puis essayer un noyau modifié.
+- Second noyau, dans l'ordre : répéter l'essai, puis essayer un noyau modifié.
 - Envisagé : projet « Notes » (écriture au stylet).
 
 ## Sécurité

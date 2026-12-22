@@ -31,7 +31,7 @@ reprises du journal de test tenu pendant les essais.
 | K6-0, K6a | registres témoins, voyant, chargement de la v0.4 sans saut | ✅ |
 | K6b (v0.4) | saut vers une charge de test, reset par watchdog | ✅ saut et reset, ❌ préparation de l'écran |
 | K6b (v0.5) | même essai, FIFO de l'UART0 coupée, délais d'écran allongés | ✅ |
-| K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ un seul essai ; USB absent |
+| K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ un seul essai |
 
 ## Résultats détaillés
 
@@ -99,7 +99,7 @@ s3c_epd, 600x800, 4 bpp, line_length 300, smem_len 240000, visual 0, grayscale 0
 - 14:49 : touche Prev validée (code 20 -> Samsung, MainApp relancé pid 1104). Les 3 chemins (Next, Prev, délai) sont VALIDÉS.
 
 ### Incidents non expliqués (22/12)
-- USB : disque absent pendant le démarrage de 12:16 (telnet actif). Revenu après `MENU_OFF` + redémarrage complet. Hypothèse non vérifiée : telnet, lancé depuis `/home`, bloque le démontage de `/home`.
+- USB : disque absent pendant le démarrage de 12:16 (telnet actif). Revenu après `MENU_OFF` + redémarrage complet. Hypothèse à ce stade : telnet, lancé depuis `/home`, bloque le démontage de `/home` (confirmée ensuite, voir K6).
 - Vers 14:45 : un démarrage resté bloqué sur la barre Samsung pleine, `customrun.sh` non exécuté pendant ce démarrage. Appui long puis redémarrage normal. Cause inconnue.
 
 ### K1 à K5 – Exploration du noyau (expérimental)
@@ -120,5 +120,7 @@ Détails : [noyau.md](noyau.md).
 - K6b v0.5 : RÉUSSI, écran compris. INFORM6 = `E60B018E`, INFORM7 = `14033014` (attente de 20 ms), RST_STAT = 4.
 - K6c v0.5, vers 16:34 : **SECOND NOYAU DÉMARRÉ** (noyau d'origine, relu dans `mmcblk0p6`), jusqu'au menu et à l'interface Samsung, sans retrait de la batterie. Logo 12 s au plus après les éclairs.
 - Preuves : `/proc/cmdline` contient `s3c2410_wdt.tmr_atboot=1`, option donnée seulement au second noyau ; INFORM6 = `E60B0170` ; uptime de 238 s, compatible avec l'heure du saut, donc sans reset depuis.
-- Anomalies : disque USB absent dans le second noyau (cause non prouvée) ; Wi-Fi sans point d'accès au début, puis rétabli dans ce même noyau.
+- Anomalies : disque USB absent dans le second noyau (expliqué ci-dessous) ; Wi-Fi sans point d'accès au début, puis rétabli dans ce même noyau.
 - Un seul essai réussi, pas encore répété. Noyau modifié : pas encore essayé.
+- USB, cause trouvée : câble branché, `usb_state` passe à 1 mais `/home` n'est jamais démonté et `g_file_storage` jamais chargé. Seul occupant de `/home` : `telnet.sh` (v3). Script arrêté : le disque apparaît, dans le second noyau.
+- `telnet.sh` v4 (tourne depuis `/tmp`) installé : après un redémarrage complet, disque USB présent avec telnet actif. CORRIGÉ.

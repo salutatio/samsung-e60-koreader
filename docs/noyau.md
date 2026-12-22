@@ -163,9 +163,9 @@ Preuves que c'est bien le second noyau qui tournait :
 ### Limites
 
 - **Un seul essai réussi**, pas encore répété.
-- **USB** : le disque de la liseuse (`NO NAME`) n'apparaît pas dans le second noyau. Cause non
-  prouvée ; piste : le contrôleur USB OTG, mis au repos avant le saut (bit 4 du paramètre
-  `quiesce`).
+- **USB** : fonctionne. Le disque n'apparaissait pas au premier essai, car notre `telnet.sh` (v3)
+  occupait `/home` ; script arrêté, il est apparu. Corrigé en v4 ([telnet.md](telnet.md)). La mise
+  au repos du contrôleur OTG avant le saut n'était pas en cause.
 - **Wi-Fi** : aucun point d'accès au début, puis accès rétabli dans le second noyau.
 - **Watchdog** probablement inactif pendant une partie du démarrage du second noyau : un blocage à
   ce moment obligerait à retirer la batterie.
@@ -173,9 +173,8 @@ Preuves que c'est bien le second noyau qui tournait :
 
 ### Suite prévue
 
-1. Corriger l'USB dans le second noyau.
-2. Répéter l'essai.
-3. Essayer un noyau modifié.
+1. Répéter l'essai.
+2. Essayer un noyau modifié.
 
 ## Procédure de K6c
 
