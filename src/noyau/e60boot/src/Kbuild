@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m := e60boot.o
+e60boot-objs := e60boot_main.o e60boot_tramp.o

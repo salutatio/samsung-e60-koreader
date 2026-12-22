@@ -1,10 +1,13 @@
 # Menu de démarrage « KOReader ou Samsung » (V1)
 
-À chaque démarrage, après l'écran d'accueil Samsung, la liseuse affiche un menu :
+À chaque démarrage complet, après l'écran d'accueil Samsung, la liseuse affiche un menu :
 
 - bouton **Page suivante** (Next) → **KOReader** ;
 - bouton **Page précédente** (Prev) → **interface Samsung** ;
 - **aucune touche pendant 10 s** → interface Samsung (choix par défaut).
+
+Le menu n'apparaît qu'après une **extinction complète** (appui long). Un appui court ne fait
+qu'une mise en veille : `rcS` ne s'exécute pas au réveil, donc pas de menu.
 
 Plus besoin de telnet ni d'ordinateur pour lancer KOReader. En quittant KOReader
 (menu → Exit), l'interface Samsung revient comme en V0.
@@ -111,8 +114,7 @@ Copier `scripts/phase2/permarun.sh` sous le nom **`Custom/permarun.sh`**
 ligne telnet y est commentée (console sans mot de passe : à décommenter seulement sur un
 réseau domestique de confiance).
 
-État : la phase 2 n'a **pas encore été installée** sur la liseuse de test (la phase 1 a
-été validée).
+État : la phase 2 est **installée et validée** sur la liseuse de test (22 décembre 2026).
 
 ## Désactiver / désinstaller
 
@@ -138,8 +140,10 @@ réseau domestique de confiance).
 | Apparition du menu | environ **+12 s** (état A + 3 s de confirmation + arrêt de MainApp) |
 | Next → KOReader, **sans telnet** | ✅ stylet actif, sortie code 0, `tsp2ev` arrêté en 1 s, état B, MainApp relancé |
 | Aucune touche pendant 10 s → Samsung | ✅ code 30, MainApp relancé |
-| Prev → Samsung | non testé sur la liseuse (même chemin que le délai ; validé en simulation) |
-| Phase 2 (permanent) | pas encore installée |
+| Prev → Samsung | ✅ code 20, MainApp relancé |
+| Phase 2 (`permarun.sh`, permanent), après extinction complète | ✅ menu affiché, Next → KOReader, sortie code 0 |
+
+Les trois chemins (Next, Prev, délai) sont donc validés sur la liseuse.
 
 ### Simulation sur PC
 
@@ -159,6 +163,18 @@ cd tests/menu && busybox ash simulation.sh     # tous les cas (ou : ... simulati
 Prérequis : `busybox`, `qemu-arm` (paquet `qemu-user`), Python 3 + Pillow pour
 `fb2png.py`. Ne pas lancer sur une machine où tourne un processus nommé `MainApp`
 (la simulation tue ceux qu'elle trouve).
+
+## Problèmes ouverts, non expliqués
+
+Vus une seule fois chacun, à surveiller :
+
+- **Démarrage bloqué sur la barre de progression Samsung pleine.** `customrun.sh` n'a pas été
+  exécuté pendant ce démarrage. Un appui long, puis un redémarrage normal, ont suffi. Cause
+  inconnue.
+- **Disque USB absent.** Pendant un démarrage avec le menu et telnet, le disque de la liseuse
+  n'est pas apparu sur l'ordinateur. Il est revenu après désactivation du menu (`E60/MENU_OFF`)
+  et un redémarrage complet. Hypothèse **non vérifiée** : telnet, lancé depuis `/home`,
+  empêcherait le démontage de `/home`.
 
 ## Construction de `menu_e60` et police
 

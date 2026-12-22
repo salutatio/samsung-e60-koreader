@@ -1,6 +1,6 @@
 # Journal des tests (chronologique)
 
-Étapes du projet, du 21 au 22 décembre 2026 (V0 puis V1). Les sections « Résultats détaillés » sont
+Étapes du projet, du 21 au 22 décembre 2026 (V0, V1 puis V1.1). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 
 ## Vue d'ensemble
@@ -21,6 +21,13 @@ reprises du journal de test tenu pendant les essais.
 | Date | correction de la RTC | ✅ |
 | V1 simulation | menu de démarrage simulé sur PC (`tests/menu/simulation.sh`, 14 cas) | ✅ |
 | V1 phase 1 | menu de démarrage sur la liseuse (lanceur unique), Next → KOReader, délai → Samsung | ✅ |
+| V1 phase 2 | menu permanent (`permarun.sh`) ; Next, Prev et délai validés sur la liseuse | ✅ |
+| K1 | diagnostic du noyau (lecture seule) | ✅ |
+| K2 | sources GPL du noyau (archive *e60-open*) | ✅ |
+| K3 | noyau reconstruit, module de test chargé et déchargé sur la liseuse | ✅ |
+| K4 | module `e60boot` dans QEMU | ✅ (3 sur 3) |
+| K5a | `e60boot` sur la liseuse, `check` sans saut | ✅ |
+| K5b | `e60boot` sur la liseuse, saut réel | ❌ liseuse figée |
 
 ## Résultats détaillés
 
@@ -79,4 +86,23 @@ s3c_epd, 600x800, 4 bpp, line_length 300, smem_len 240000, visual 0, grayscale 0
 - `menu.log` : état A en 8 s, MainApp arrêté proprement, menu affiché (eFULL, environ 12 s après le lancement du script), touche 11 -> KOReader (10:40:58), tsp2ev OK, sortie code 0, tsp2ev arrêté en 1 s, état B, MainApp relancé (pid 1184). Aucune anomalie.
 - Délai de 10 s testé sur la liseuse (10:54:26, code 30 -> MainApp relancé, pid 1117) : OK.
 - Photos : menu net et lisible (voir [menu.md](menu.md) et [photos/](photos/)).
-- Prev non testé sur la liseuse (même chemin que le délai, validé en simulation). Phase 2 (permanent) : pas encore installée.
+- À ce stade : Prev pas encore testé sur la liseuse, phase 2 (permanent) pas encore installée (voir la suite).
+
+### V1 – Phase 2 (menu permanent) – VALIDÉE
+- `Custom/permarun.sh` (md5 092e8397b546e42a89d72afec0cb427d) et `customrun.sh` telnet posés le 22/12.
+- Le menu n'apparaît qu'après un vrai redémarrage (appui long = extinction complète). Un appui court ne fait qu'une mise en veille : `rcS` ne s'exécute pas, donc pas de menu.
+- Démarrage complet de 12:16 : menu affiché, touche 11 (Next) -> KOReader, sortie code 0 à 12:17:12, fin propre.
+- 14:49 : touche Prev validée (code 20 -> Samsung, MainApp relancé pid 1104). Les 3 chemins (Next, Prev, délai) sont VALIDÉS.
+
+### Incidents non expliqués (22/12)
+- USB : disque absent pendant le démarrage de 12:16 (telnet actif). Revenu après `MENU_OFF` + redémarrage complet. Hypothèse non vérifiée : telnet, lancé depuis `/home`, bloque le démontage de `/home`.
+- Vers 14:45 : un démarrage resté bloqué sur la barre Samsung pleine, `customrun.sh` non exécuté pendant ce démarrage. Appui long puis redémarrage normal. Cause inconnue.
+
+### K1 à K5 – Exploration du noyau (expérimental)
+Détails : [noyau.md](noyau.md).
+- K1 : 2.6.29.4, kexec absent, modules externes acceptés (vermagic `2.6.29.4 mod_unload ARMv7`).
+- K2 : sources GPL Samsung trouvées dans l'archive Google Code du projet *e60-open*.
+- K3 : noyau reconstruit (configuration et `Module.symvers` identiques à Samsung) ; `e60_k3.ko` chargé puis déchargé sur la liseuse. VALIDÉ.
+- K4 : `e60boot` v0.3 dans QEMU : 3/3, 4 sauts enchaînés chacun. Caches L2, écran, MMC et Wi-Fi non simulés.
+- K5a : `e60boot` chargé sur la liseuse, noyau chargé (crc32 308aedef), `check` OK sans saut, `rmmod` OK. VALIDÉ. Défaut trouvé : valeur de retour des écritures `cmdline` et `go` (contournement : `printf` sans retour à la ligne).
+- K5b, vers 14:52 : SAUT ÉCHOUÉ. Liseuse figée sur la dernière image de MainApp, second noyau jamais arrivé à `rcS`. Retrait de la batterie, puis démarrage normal (menu à 14:59, Prev OK), horloge intacte. Aucun dégât constaté, cause inconnue.

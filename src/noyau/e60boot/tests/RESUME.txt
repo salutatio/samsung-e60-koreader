@@ -1,0 +1,3 @@
+essai 1 : PASS (5 s, 5 demarrages du noyau, 4 sauts e60boot)
+essai 2 : PASS (5 s, 5 demarrages du noyau, 4 sauts e60boot)
+essai 3 : PASS (5 s, 5 demarrages du noyau, 4 sauts e60boot)

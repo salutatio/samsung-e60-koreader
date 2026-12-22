@@ -10,7 +10,8 @@ Le firmware de la liseuse (1002.0) comporte déjà la modification communautaire
 - exécute `/home/Custom/customrun.sh` **une seule fois** : il est d'abord renommé
   `customrun-AAAA-MM-JJ-HH-MM-SS.sh`, puis lancé (en root).
 
-Le projet n'utilise **que `customrun.sh`** : si un script pose problème, il disparaît au
+Pour telnet, le projet n'utilise **que `customrun.sh`** (`permarun.sh` sert au menu, voir
+[menu.md](menu.md)) : si un script pose problème, il disparaît au
 démarrage suivant. Il faut donc **reposer `customrun.sh`** (par USB) avant chaque
 redémarrage où l'on veut telnet.
 

@@ -1,12 +1,13 @@
-# KOReader sur Samsung E60 (SNE-60K, 2010) — V1
+# KOReader sur Samsung E60 (SNE-60K, 2010) — V1.1
 
 Portage **non officiel** de [KOReader](https://github.com/koreader/koreader) sur la liseuse
 Samsung E60 (modèle SNE-60K, 2010), **sans soudure, sans ouvrir l'appareil et sans flasher
 de firmware** : tout passe par la mémoire interne accessible en USB et par un script
 lancé au démarrage.
 
-> **Version V1** : au démarrage, un menu propose **KOReader** (bouton Page suivante) ou
+> **Version V1.1** : au démarrage, un menu propose **KOReader** (bouton Page suivante) ou
 > l'**interface Samsung** (bouton Page précédente, ou automatiquement après 10 s).
+> Le menu est installé de façon permanente et ses trois chemins sont validés sur la liseuse.
 > Plus besoin de telnet. KOReader fonctionne (écran, boutons, stylet) et l'on revient à
 > l'interface Samsung en quittant.
 
@@ -21,28 +22,37 @@ Donner une seconde vie à une liseuse de 2010 (Linux 2.6.29.4, 256 Mo de RAM, é
 600x800 en 16 niveaux de gris, stylet Hanwang) en y faisant tourner un lecteur moderne,
 tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 
-## État (V1)
+## État (V1.1)
 
 | Fonction | État |
 |---|---|
-| **Menu de démarrage « KOReader ou Samsung »**, sans telnet ([docs/menu.md](docs/menu.md)) | ✅ (essai unique validé ; Prev non testé sur la liseuse) |
+| **Menu de démarrage « KOReader ou Samsung »**, sans telnet ([docs/menu.md](docs/menu.md)) | ✅ permanent ; Next, Prev et délai de 10 s validés sur la liseuse |
 | Écran (pilote `s3c_epd`, rafraîchissements complets et partiels) | ✅ |
 | Boutons (pavé directionnel, OK, Retour, Menu, Accueil, pages, volume) | ✅ |
 | Stylet dans KOReader (toucher, glisser, appui long) via `tsp2ev` | ✅ |
 | Quitter KOReader → retour à l'interface Samsung | ✅ |
 | Date et heure système (horloge RTC corrigée) | ✅ |
+| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | ❌ le saut réel fige la liseuse |
 
-**Limites connues de la V1**
+**Limites connues de la V1.1**
 
 - Le menu apparaît une dizaine de secondes **après** l'écran d'accueil Samsung (il attend
   que l'interface Samsung soit dans un état sûr avant de l'arrêter), soit environ 12 s.
-- Le mode permanent (phase 2, `Custom/permarun.sh`) est fourni mais n'a pas encore été
-  installé sur la liseuse de test : seul l'essai unique (phase 1) est validé.
+- Le menu n'apparaît qu'après une **extinction complète** (appui long), pas au réveil d'une
+  simple mise en veille (appui court).
 - Le **Wi-Fi est coupé** pendant KOReader (nécessaire pour libérer le stylet, voir
   [docs/stylet.md](docs/stylet.md)) ; il faut le réactiver dans l'interface Samsung ensuite.
 - Pas de mise en veille (le bouton marche/arrêt est neutralisé dans KOReader), pas
   d'indication de batterie.
 - La gomme du stylet n'est pas utilisée.
+
+**Problèmes ouverts, non expliqués** (vus une fois chacun, détails dans
+[docs/menu.md](docs/menu.md#problèmes-ouverts-non-expliqués))
+
+- Un démarrage est resté bloqué sur la barre de progression Samsung pleine ; un appui long a
+  suffi pour redémarrer normalement. Cause inconnue.
+- Le disque USB n'est pas apparu une fois ; il est revenu après désactivation du menu et un
+  redémarrage complet. Cause non établie.
 
 ## Contenu du dépôt
 
@@ -51,11 +61,12 @@ README.md            ce document
 LICENSE              AGPL-3.0 (texte complet)
 MD5SUMS              empreintes des fichiers installés sur la liseuse (chemins relatifs à /home)
 docs/                documentation détaillée (matériel, écran, boutons, stylet, KOReader,
-                     menu de démarrage, telnet, date, journal des tests, sécurité)
+                     menu de démarrage, telnet, date, noyau, journal des tests, sécurité)
 docs/photos/         photos de la liseuse (menu, lancement de KOReader, retour Samsung)
 src/epdtest/         outil de test de l'écran (C sans libc) + build.sh
 src/tsp2ev/          pont stylet -> événements input (C sans libc) + build.sh
 src/menu_e60/        programme du menu de démarrage (C sans libc, police DejaVu intégrée)
+src/noyau/           EXPÉRIMENTAL : modules noyau e60_k3 et e60boot, tests QEMU (GPL-2.0)
 koreader-port/       fichiers à copier dans /home de la liseuse (mêmes chemins) :
   E60/               lanceur de KOReader, script du menu, scripts de test
   koreader/          fichiers ajoutés/modifiés dans KOReader
@@ -69,6 +80,7 @@ tests/menu/          simulation du démarrage avec menu sur PC (qemu-arm + BusyB
 Aucun binaire n'est fourni : `epdtest`, `tsp2ev` et `menu_e60` se reconstruisent avec
 leur `build.sh` (empreintes attendues dans
 [docs/koreader.md](docs/koreader.md#empreintes-des-binaires) et [docs/menu.md](docs/menu.md)).
+Les modules de `src/noyau/` ne sont pas fournis compilés non plus.
 Ni le paquet KOReader, ni les binaires ou firmwares Samsung ne sont inclus.
 
 ## Prérequis
@@ -105,9 +117,9 @@ Détails : [docs/koreader.md](docs/koreader.md).
 
 ## Lancement
 
-**Avec le menu de démarrage (V1)** : allumer la liseuse ; après l'écran d'accueil Samsung,
-le menu apparaît. **Page suivante** (Next) = KOReader, **Page précédente** (Prev) =
-interface Samsung, rien pendant 10 s = interface Samsung. Pour ne plus afficher le menu :
+**Avec le menu de démarrage (V1)** : allumer la liseuse après une extinction complète
+(appui long) ; après l'écran d'accueil Samsung, le menu apparaît. **Page suivante** (Next) =
+KOReader, **Page précédente** (Prev) = interface Samsung, rien pendant 10 s = interface Samsung. Pour ne plus afficher le menu :
 créer le fichier vide `E60/MENU_OFF` sur le disque USB. Journal : `/home/E60/menu.log`.
 
 **Depuis telnet** (toujours possible) (`telnet <IP_DE_LA_LISEUSE>`) :
@@ -135,19 +147,23 @@ KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/nu
 ## Feuille de route
 
 - ~~**V1** : menu au démarrage « KOReader ou Samsung »~~ : fait (Samsung par défaut après 10 s).
-- Installation permanente du menu (phase 2) sur la liseuse de test, test du bouton Prev.
+- ~~**V1.1** : installation permanente du menu (phase 2), test du bouton Prev~~ : fait.
+- Comprendre les deux problèmes ouverts (démarrage bloqué, disque USB absent).
 - Niveau de batterie dans KOReader.
 - Mise en veille / réveil.
 - Wi-Fi pendant KOReader (aujourd'hui coupé pour libérer le stylet).
 - Plus tard : gomme du stylet.
+- Expérimental : démarrage d'un second noyau ; `e60boot` v0.4 en préparation
+  ([docs/noyau.md](docs/noyau.md)).
 
 ## Sécurité
 
 Lire [docs/securite.md](docs/securite.md) **avant** toute manipulation. En particulier :
 ne jamais dessiner à l'écran pendant que l'interface Samsung tourne (le menu de démarrage
 attend l'arrêt complet de MainApp avant d'afficher quoi que ce soit), ne jamais
-`kill -9` sur `tsp2ev`, ne jamais toucher aux partitions système ni aux fichiers de
-mise à jour du firmware.
+`kill -9` sur `tsp2ev`, ne jamais toucher aux partitions système (dont
+`/dev/mmcblk0p7`, le noyau de secours) ni aux fichiers de mise à jour du firmware. Ne pas
+lancer le saut réel d'`e60boot` : il fige la liseuse ([docs/noyau.md](docs/noyau.md)).
 
 ## Crédits
 
@@ -165,6 +181,10 @@ AGPL-3.0-or-later (voir [LICENSE](LICENSE)). Les glyphes de police intégrés à
 DejaVu, voir [src/menu_e60/FONT_LICENSE.txt](src/menu_e60/FONT_LICENSE.txt)). Les fichiers dérivés de KOReader
 (`koreader-port/koreader/...`, le correctif de `frontend/device.lua`) sont sous AGPL-3.0
 comme KOReader. Voir [koreader-port/README.md](koreader-port/README.md).
+
+Exception : le contenu de `src/noyau/` (modules noyau, tests et correctif du noyau vanilla) est
+une œuvre séparée, sous **GPL-2.0** seulement comme le noyau Linux ; voir
+[src/noyau/LICENSE.GPL-2.0](src/noyau/LICENSE.GPL-2.0).
 
 ## Avertissement
 

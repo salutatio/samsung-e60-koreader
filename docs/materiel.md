@@ -36,6 +36,8 @@ GPL de Samsung. Les points déduits sont signalés comme tels.
   exécuter des programmes. Système de fichiers de type FAT : **pas de liens symboliques**
   (le paquet KOReader `kindle-legacy` n'en contient pas).
 - `/root` : partition RFS (`/dev/mmcblk0p3`) ; contient notamment `touch_type.conf`.
+- `/dev/mmcblk0p6` : noyau normal (lecture seule) ; `/dev/mmcblk0p7` : noyau de **secours**,
+  **ne jamais y toucher**.
 - `/tmp` : tmpfs de 64 Mo.
 - Carte microSD : `/mnt/sd` (vfat).
 
@@ -53,3 +55,6 @@ carte E60 n'y a jamais été intégrée ; plusieurs pièces (Wi-Fi, système de 
 ne sont fournies qu'en binaire. Un noyau récent demanderait un portage lourd et, pour le
 tester sans risque, l'accès à la console série (soudure). **Hors du périmètre** de ce
 projet « sans soudure ».
+
+Une exploration limitée et expérimentale (démarrer un second noyau depuis la mémoire vive, sans
+flasher) est décrite dans [noyau.md](noyau.md) ; le saut réel ne fonctionne pas.

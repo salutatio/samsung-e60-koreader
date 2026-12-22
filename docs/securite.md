@@ -6,7 +6,8 @@ soit d'incidents réels (signalés).
 ## Ne jamais
 
 1. **Flasher** quoi que ce soit, ni toucher au chargeur u-boot, à la partition de secours
-   ou aux partitions système. Tout le projet vit dans `/home`.
+   ou aux partitions système. Tout le projet vit dans `/home`. En particulier,
+   `/dev/mmcblk0p7` est le **noyau de secours** ; `/dev/mmcblk0p6` (noyau normal) n'est que lu.
 2. Déposer un fichier de firmware (`*.bin` E60/E60K/SNE-60…) sur la carte microSD ou dans
    `/home/Firmware_Update` : la liseuse le flasherait.
 3. Toucher au fichier caché `$RFS_LOG.LO$` de la mémoire interne.
@@ -21,6 +22,7 @@ soit d'incidents réels (signalés).
 8. Brancher l'USB pendant qu'un script écrit dans `/home` (deux écrivains sur le même
    système de fichiers).
 9. Utiliser `tail -f` dans telnet (bloque la session).
+10. Lancer le saut réel d'`e60boot` : il a figé la liseuse (voir [noyau.md](noyau.md)).
 
 ## Toujours
 
@@ -36,5 +38,6 @@ soit d'incidents réels (signalés).
 ## En cas de blocage
 
 - Liseuse figée (boutons et marche/arrêt sans effet) : **retirer la batterie**, puis
-  redémarrer normalement. C'est arrivé une fois (mire avec MainApp actif), sans séquelle.
+  redémarrer normalement. C'est arrivé deux fois (mire avec MainApp actif, saut réel
+  d'`e60boot`), sans dégât constaté.
 - Après tout redémarrage, `customrun.sh` doit être reposé pour retrouver telnet.

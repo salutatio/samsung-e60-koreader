@@ -17,3 +17,18 @@ koreader-port/E60/menu_e60
 # Fichiers parasites macOS
 ._*
 .DS_Store
+# Noyau : modules, images et produits de construction (src/noyau/)
+*.ko
+*.mod.c
+*.cmd
+*.cpio
+zImage*
+uImage*
+.tmp_versions/
+Module.symvers
+modules.order
+src/noyau/build/
+src/noyau/e60boot/out_e60/
+src/noyau/e60boot/out_qemu/
+src/noyau/e60boot/tests/init
+src/noyau/e60boot/tests/logs/
