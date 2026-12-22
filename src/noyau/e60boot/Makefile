@@ -2,6 +2,7 @@
 # e60boot.ko : construit deux variantes a partir de src/
 #   make e60   -> out_e60/e60boot.ko  (arbre Samsung reconstruit)
 #   make qemu  -> out_qemu/e60boot.ko (2.6.29.4 vanilla realview-pb-a8)
+#   make host  -> simulation EPD/UART sur le PC (hosttest/, gcc seul)
 # Arbres noyau deja prepares (voir docs/noyau.md) ; a adapter, par exemple :
 #   make e60 E60_KDIR=/chemin/vers/linux-2.6.29.4
 E60_KDIR  ?= $(CURDIR)/../build/linux-2.6.29.4
@@ -11,10 +12,11 @@ MK  := ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- LOCALVERSION=
 
 all: e60 qemu
 
-out_%/Kbuild: src/Kbuild src/e60boot.c src/e60boot_tramp.S
+out_%/Kbuild: src/Kbuild src/e60boot.c src/e60boot_hw.h src/e60boot_tramp.S
 	mkdir -p out_$*
 	cp src/Kbuild out_$*/Kbuild
 	cp src/e60boot.c out_$*/e60boot_main.c
+	cp src/e60boot_hw.h out_$*/e60boot_hw.h
 	cp src/e60boot_tramp.S out_$*/e60boot_tramp.S
 
 e60: out_e60/Kbuild
@@ -29,7 +31,10 @@ qemu: out_qemu/Kbuild
 	arm-linux-gnueabi-strip --strip-debug out_qemu/e60boot.ko
 	cd out_qemu && md5sum e60boot.ko > e60boot.ko.md5
 
+host:
+	sh hosttest/run.sh
+
 clean:
 	rm -rf out_e60 out_qemu
 
-.PHONY: all e60 qemu clean
+.PHONY: all e60 qemu host clean

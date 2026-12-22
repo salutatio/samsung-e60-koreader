@@ -1,15 +1,18 @@
-# KOReader sur Samsung E60 (SNE-60K, 2010) — V1.1
+# KOReader sur Samsung E60 (SNE-60K, 2010) — V1.2
 
 Portage **non officiel** de [KOReader](https://github.com/koreader/koreader) sur la liseuse
 Samsung E60 (modèle SNE-60K, 2010), **sans soudure, sans ouvrir l'appareil et sans flasher
 de firmware** : tout passe par la mémoire interne accessible en USB et par un script
 lancé au démarrage.
 
-> **Version V1.1** : au démarrage, un menu propose **KOReader** (bouton Page suivante) ou
+> **Version V1.2** : au démarrage, un menu propose **KOReader** (bouton Page suivante) ou
 > l'**interface Samsung** (bouton Page précédente, ou automatiquement après 10 s).
 > Le menu est installé de façon permanente et ses trois chemins sont validés sur la liseuse.
 > Plus besoin de telnet. KOReader fonctionne (écran, boutons, stylet) et l'on revient à
 > l'interface Samsung en quittant.
+>
+> Nouveau, **expérimental** : un **second noyau** a été démarré depuis la mémoire vive, sans rien
+> flasher ([docs/noyau.md](docs/noyau.md)). Un seul essai réussi à ce jour ; inutile pour KOReader.
 
 <p align="center">
 <img src="docs/photos/menu_demarrage_clavier.jpg" alt="Menu de démarrage KOReader / Samsung sur la liseuse" width="320">
@@ -22,7 +25,7 @@ Donner une seconde vie à une liseuse de 2010 (Linux 2.6.29.4, 256 Mo de RAM, é
 600x800 en 16 niveaux de gris, stylet Hanwang) en y faisant tourner un lecteur moderne,
 tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 
-## État (V1.1)
+## État (V1.2)
 
 | Fonction | État |
 |---|---|
@@ -32,9 +35,9 @@ tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 | Stylet dans KOReader (toucher, glisser, appui long) via `tsp2ev` | ✅ |
 | Quitter KOReader → retour à l'interface Samsung | ✅ |
 | Date et heure système (horloge RTC corrigée) | ✅ |
-| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | ❌ le saut réel fige la liseuse |
+| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 réussi une fois avec `e60boot` v0.5, à répéter ; USB absent dans le second noyau |
 
-**Limites connues de la V1.1**
+**Limites connues de la V1.2**
 
 - Le menu apparaît une dizaine de secondes **après** l'écran d'accueil Samsung (il attend
   que l'interface Samsung soit dans un état sûr avant de l'arrêter), soit environ 12 s.
@@ -66,7 +69,7 @@ docs/photos/         photos de la liseuse (menu, lancement de KOReader, retour S
 src/epdtest/         outil de test de l'écran (C sans libc) + build.sh
 src/tsp2ev/          pont stylet -> événements input (C sans libc) + build.sh
 src/menu_e60/        programme du menu de démarrage (C sans libc, police DejaVu intégrée)
-src/noyau/           EXPÉRIMENTAL : modules noyau e60_k3 et e60boot, tests QEMU (GPL-2.0)
+src/noyau/           EXPÉRIMENTAL : modules noyau e60_k3 et e60boot, tests sur PC (GPL-2.0)
 koreader-port/       fichiers à copier dans /home de la liseuse (mêmes chemins) :
   E60/               lanceur de KOReader, script du menu, scripts de test
   koreader/          fichiers ajoutés/modifiés dans KOReader
@@ -153,8 +156,10 @@ KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/nu
 - Mise en veille / réveil.
 - Wi-Fi pendant KOReader (aujourd'hui coupé pour libérer le stylet).
 - Plus tard : gomme du stylet.
-- Expérimental : démarrage d'un second noyau ; `e60boot` v0.4 en préparation
-  ([docs/noyau.md](docs/noyau.md)).
+- ~~**V1.2** : premier démarrage d'un second noyau depuis la mémoire vive~~ : fait une fois,
+  expérimental ([docs/noyau.md](docs/noyau.md)).
+- Second noyau, dans l'ordre : corriger l'USB, répéter l'essai, puis essayer un noyau modifié.
+- Envisagé : projet « Notes » (écriture au stylet).
 
 ## Sécurité
 
@@ -162,8 +167,9 @@ Lire [docs/securite.md](docs/securite.md) **avant** toute manipulation. En parti
 ne jamais dessiner à l'écran pendant que l'interface Samsung tourne (le menu de démarrage
 attend l'arrêt complet de MainApp avant d'afficher quoi que ce soit), ne jamais
 `kill -9` sur `tsp2ev`, ne jamais toucher aux partitions système (dont
-`/dev/mmcblk0p7`, le noyau de secours) ni aux fichiers de mise à jour du firmware. Ne pas
-lancer le saut réel d'`e60boot` : il fige la liseuse ([docs/noyau.md](docs/noyau.md)).
+`/dev/mmcblk0p7`, le noyau de secours) ni aux fichiers de mise à jour du firmware. Le saut vers
+un second noyau (`e60boot`) reste expérimental : il peut figer la liseuse et obliger à retirer la
+batterie ([docs/noyau.md](docs/noyau.md)).
 
 ## Crédits
 

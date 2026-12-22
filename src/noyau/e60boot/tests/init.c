@@ -1,5 +1,11 @@
 /*
- * init.c - /init minimal (sans libc) pour tester e60boot.ko dans QEMU.
+ * init.c - /init minimal (sans libc) pour tester e60boot.ko v0.5 dans QEMU.
+ * Deux scenarios (cmdline) :
+ *   e60mode=chain (defaut) : 4 sauts noyau enchaines (generations 1..5),
+ *     verification du temoin (crumb0=e60b0070) et de la LED (SYS_LED)
+ *     laisses par le saut precedent, l2_off=1 en generation 3 ;
+ *   e60mode=test e60sd=0|1 : saut vers la charge utile de test, qui ecrit
+ *     sur la PL011 puis demande un reset (QEMU -no-reboot s'arrete).
  * GPL v2.  Pas de busybox : la glibc statique moderne exige un noyau
  * >= 3.2 ("FATAL: kernel too old"), d'ou ce init autonome a appels
  * systeme directs (EABI : svc 0, numero dans r7).
@@ -14,6 +20,8 @@
  */
 #define MAXGEN 4
 #define GO_MAGIC "JE-CONFIRME-BOOT-E60"
+#define TEST_MAGIC "JE-CONFIRME-TEST-LED"
+#define QP "mach_type=1897 ram_base=0x70000000 ram_size=0x08000000 load_addr=0x70008000 atag_addr=0x70000100 wdt_phys=0 sys_phys=0 gpio_phys=0 epd_prep=0 quiesce=0 led_phys=0x10000008 led_con_phys=0 crumb_phys=0x10000028 rststat_phys=0 rst_phys=0x10000040 rst_val=0x104 rst_unlock_phys=0x10000020 rst_unlock_val=0xa05f uart_phys=0x10009000 uart_type=1 "
 
 typedef unsigned long size_t;
 
@@ -49,6 +57,17 @@ static void outn(unsigned long v)
 	char b[12]; int i = 11; b[i] = 0;
 	do { b[--i] = '0' + v % 10; v /= 10; } while (v);
 	out(b + i);
+}
+static int contains(const char *h, const char *n)
+{
+	const char *a, *b;
+	for (; *h; h++) {
+		for (a = h, b = n; *a && *b && *a == *b; a++, b++)
+			;
+		if (!*b)
+			return 1;
+	}
+	return 0;
 }
 static void hex8(char *p, unsigned long v)
 {
@@ -144,7 +163,7 @@ void cstart(void)
 {
 	long gen = 1, r, ks, ms, is, fd;
 	char *p, cl[256], *q;
-	int use_sd;
+	int use_sd, testmode = 0;
 
 	sc(SYS_mkdir, (long)"/proc", 0555, 0, 0, 0);
 	sc(SYS_mount, (long)"proc", (long)"/proc", (long)"proc", 0, 0);
@@ -159,6 +178,14 @@ void cstart(void)
 				break;
 			}
 	}
+	if (r > 0) {
+		for (p = tmp; *p; p++) {
+			if (p[0]=='e'&&p[1]=='6'&&p[2]=='0'&&p[3]=='m'&&p[4]=='o'&&p[5]=='d'&&p[6]=='e'&&p[7]=='='&&p[8]=='t')
+				testmode |= 1;
+			if (p[0]=='e'&&p[1]=='6'&&p[2]=='0'&&p[3]=='s'&&p[4]=='d'&&p[5]=='=')
+				testmode |= (p[6] == '1') ? 2 : 0;
+		}
+	}
 	out("\n==== E60TEST: generation "); outn(gen); out(" : /init demarre ====\n");
 	out("E60TEST: /proc/cmdline = "); catfile("/proc/cmdline");
 	out("E60TEST: /proc/uptime  = "); catfile("/proc/uptime");
@@ -170,15 +197,49 @@ void cstart(void)
 		halt();
 	}
 	use_sd = gen & 1;
+	if (testmode) {
+		use_sd = (testmode & 2) ? 1 : 0;
+		testmode = 1;
+	}
 
 	ms = readfile("/e60boot.ko", mbuf, sizeof(mbuf));
 	if (ms <= 0) fail("lecture /e60boot.ko", ms);
-	r = sc(SYS_init_module, (long)mbuf, ms, (long)(use_sd ?
-		"mach_type=1897 ram_base=0x70000000 ram_size=0x08000000 load_addr=0x70008000 atag_addr=0x70000100 initrd_addr=0x71000000 wdt_phys=0 use_shutdown=1" :
-		"mach_type=1897 ram_base=0x70000000 ram_size=0x08000000 load_addr=0x70008000 atag_addr=0x70000100 initrd_addr=0x77000000 wdt_phys=0 use_shutdown=0"),
+	r = sc(SYS_init_module, (long)mbuf, ms, (long)(testmode ?
+		(use_sd ? QP "initrd_addr=0x71000000 use_shutdown=1" : QP "initrd_addr=0x71000000 use_shutdown=0") :
+		gen == 3 ? QP "initrd_addr=0x71000000 use_shutdown=1 l2_off=1" :
+		use_sd ? QP "initrd_addr=0x71000000 use_shutdown=1" :
+		QP "initrd_addr=0x77000000 use_shutdown=0"),
 		0, 0);
 	if (r < 0) fail("init_module", r);
 	out("E60TEST: insmod e60boot.ko OK (use_shutdown="); outn(use_sd); out(")\n");
+	out("E60TEST: --- breadcrumb ---\n"); catfile("/proc/e60boot/breadcrumb");
+	if (!testmode && gen >= 2) {
+		readfile("/proc/e60boot/breadcrumb", tmp, sizeof(tmp) - 1);
+		if (!contains(tmp, "chargement : crumb0=e60b0070"))
+			fail("temoin du saut precedent absent", 0);
+		out("E60TEST: temoin du saut precedent = e60b0070 (saut effectue) OK\n");
+		r = readfile("/proc/e60boot/status", tmp, sizeof(tmp) - 1);
+		if (r > 0) tmp[r] = 0;
+		if (!contains(tmp, "(bit 0 = 1)"))
+			fail("LED (SYS_LED bit 0) pas allumee par le saut precedent", 0);
+		out("E60TEST: LED allumee par le trampoline (SYS_LED bit 0 = 1) OK\n");
+	}
+	/* bug v0.3 : le nombre d'octets renvoye doit etre celui ecrit */
+	r = writestr("/proc/e60boot/cmdline", "console=ttyAMA0 essai\n");
+	if (r != 22) fail("cmdline : ecriture courte", r);
+	r = readfile("/proc/e60boot/cmdline", tmp, sizeof(tmp) - 1);
+	if (r != 22) fail("cmdline relue", r);
+	r = writestr("/proc/e60boot/go", "check-test\n");
+	if (r != 11) fail("check-test : ecriture courte ou refus", r);
+	out("E60TEST: nombres d'octets ecrits corrects (cmdline 22, check-test 11) OK\n");
+	if (testmode) {
+		out("E60TEST: --- status ---\n"); catfile("/proc/e60boot/status");
+		r = writestr("/proc/e60boot/go", "JE-CONFIRME-TEST-LEX\n");
+		if (r != -1) fail("chaine de test incorrecte acceptee", r);
+		out("E60TEST: GO TEST (use_shutdown="); outn(use_sd); out(")\n");
+		r = writestr("/proc/e60boot/go", TEST_MAGIC "\n");
+		fail("go test est revenu", r);
+	}
 
 	ks = readfile("/zImage", kbuf, sizeof(kbuf));
 	if (ks <= 0) fail("lecture /zImage", ks);
@@ -211,8 +272,7 @@ void cstart(void)
 		if (r < 0) fail("rmmod", r);
 		out("OK\n");
 		r = sc(SYS_init_module, (long)mbuf, ms, (long)
-			"mach_type=1897 ram_base=0x70000000 ram_size=0x08000000 load_addr=0x70008000 atag_addr=0x70000100 initrd_addr=0x71000000 wdt_phys=0 use_shutdown=1",
-			0, 0);
+			QP "initrd_addr=0x71000000 use_shutdown=1", 0, 0);
 		if (r < 0) fail("re-insmod", r);
 		out("E60TEST: re-insmod OK, debut du test reel\n");
 	}
@@ -243,7 +303,7 @@ void cstart(void)
 	out("E60TEST: --- status ---\n"); catfile("/proc/e60boot/status");
 	r = writestr("/proc/e60boot/go", "check\n");
 	out("E60TEST: check -> "); outn(r < 0 ? 0 : r); out(r < 0 ? " ERREUR\n" : " octets acceptes\n");
-	if (r < 0) fail("check", r);
+	if (r != 6) fail("check", r);
 	r = writestr("/proc/e60boot/go", "mauvaise-chaine\n");
 	out("E60TEST: go avec mauvaise chaine -> ");
 	if (r < 0) { out("refuse (-"); outn(-r); out(") OK\n"); } else fail("mauvaise chaine acceptee", r);

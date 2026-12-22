@@ -1,6 +1,6 @@
 # Journal des tests (chronologique)
 
-Étapes du projet, du 21 au 22 décembre 2026 (V0, V1 puis V1.1). Les sections « Résultats détaillés » sont
+Étapes du projet, du 21 au 22 décembre 2026 (V0, V1, V1.1 puis V1.2). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 
 ## Vue d'ensemble
@@ -27,7 +27,11 @@ reprises du journal de test tenu pendant les essais.
 | K3 | noyau reconstruit, module de test chargé et déchargé sur la liseuse | ✅ |
 | K4 | module `e60boot` dans QEMU | ✅ (3 sur 3) |
 | K5a | `e60boot` sur la liseuse, `check` sans saut | ✅ |
-| K5b | `e60boot` sur la liseuse, saut réel | ❌ liseuse figée |
+| K5b | `e60boot` v0.3 sur la liseuse, saut réel | ❌ liseuse figée |
+| K6-0, K6a | registres témoins, voyant, chargement de la v0.4 sans saut | ✅ |
+| K6b (v0.4) | saut vers une charge de test, reset par watchdog | ✅ saut et reset, ❌ préparation de l'écran |
+| K6b (v0.5) | même essai, FIFO de l'UART0 coupée, délais d'écran allongés | ✅ |
+| K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ un seul essai ; USB absent |
 
 ## Résultats détaillés
 
@@ -105,4 +109,16 @@ Détails : [noyau.md](noyau.md).
 - K3 : noyau reconstruit (configuration et `Module.symvers` identiques à Samsung) ; `e60_k3.ko` chargé puis déchargé sur la liseuse. VALIDÉ.
 - K4 : `e60boot` v0.3 dans QEMU : 3/3, 4 sauts enchaînés chacun. Caches L2, écran, MMC et Wi-Fi non simulés.
 - K5a : `e60boot` chargé sur la liseuse, noyau chargé (crc32 308aedef), `check` OK sans saut, `rmmod` OK. VALIDÉ. Défaut trouvé : valeur de retour des écritures `cmdline` et `go` (contournement : `printf` sans retour à la ligne).
-- K5b, vers 14:52 : SAUT ÉCHOUÉ. Liseuse figée sur la dernière image de MainApp, second noyau jamais arrivé à `rcS`. Retrait de la batterie, puis démarrage normal (menu à 14:59, Prev OK), horloge intacte. Aucun dégât constaté, cause inconnue.
+- K5b, vers 14:52 : SAUT ÉCHOUÉ. Liseuse figée sur la dernière image de MainApp, second noyau jamais arrivé à `rcS`. Retrait de la batterie, puis démarrage normal (menu à 14:59, Prev OK), horloge intacte. Aucun dégât constaté, cause inconnue à ce stade (trouvée en K6, ci-dessous).
+
+### K6 – Second noyau (expérimental, 22/12)
+Détails : [noyau.md](noyau.md).
+- K6-0, vers 15:52 : INFORM6 conservé après un reset logiciel ; voyant bleu commandé par GPJ1(0).
+- K6a, vers 16:00 : `e60boot` v0.4 chargé, `check-test` OK, sans saut.
+- K6b v0.4, vers 16:10 : saut vers la charge de test RÉUSSI, voyant clignotant, redémarrage seul par watchdog. INFORM6 = `E60B038E`, INFORM7 = `04030000`, RST_STAT = 4. Préparation de l'écran EN ÉCHEC (code 3) : délai de 10 ms trop court.
+- Cause du blocage de K5b trouvée : le `putc()` du décompresseur boucle sans fin quand la FIFO de l'UART0 est active. UFCON lu sur la liseuse = `0x51` : FIFO active. La v0.5 la coupe avant le saut.
+- K6b v0.5 : RÉUSSI, écran compris. INFORM6 = `E60B018E`, INFORM7 = `14033014` (attente de 20 ms), RST_STAT = 4.
+- K6c v0.5, vers 16:34 : **SECOND NOYAU DÉMARRÉ** (noyau d'origine, relu dans `mmcblk0p6`), jusqu'au menu et à l'interface Samsung, sans retrait de la batterie. Logo 12 s au plus après les éclairs.
+- Preuves : `/proc/cmdline` contient `s3c2410_wdt.tmr_atboot=1`, option donnée seulement au second noyau ; INFORM6 = `E60B0170` ; uptime de 238 s, compatible avec l'heure du saut, donc sans reset depuis.
+- Anomalies : disque USB absent dans le second noyau (cause non prouvée) ; Wi-Fi sans point d'accès au début, puis rétabli dans ce même noyau.
+- Un seul essai réussi, pas encore répété. Noyau modifié : pas encore essayé.

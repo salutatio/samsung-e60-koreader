@@ -22,7 +22,9 @@ soit d'incidents réels (signalés).
 8. Brancher l'USB pendant qu'un script écrit dans `/home` (deux écrivains sur le même
    système de fichiers).
 9. Utiliser `tail -f` dans telnet (bloque la session).
-10. Lancer le saut réel d'`e60boot` : il a figé la liseuse (voir [noyau.md](noyau.md)).
+10. Lancer un saut d'`e60boot` avec la **v0.3** : elle a figé la liseuse. Avec la v0.5, le saut
+    reste **expérimental** (un seul démarrage de noyau réussi) : ne le tenter qu'en acceptant de
+    devoir retirer la batterie, et en suivant la procédure de [noyau.md](noyau.md).
 
 ## Toujours
 
@@ -38,6 +40,9 @@ soit d'incidents réels (signalés).
 ## En cas de blocage
 
 - Liseuse figée (boutons et marche/arrêt sans effet) : **retirer la batterie**, puis
-  redémarrer normalement. C'est arrivé deux fois (mire avec MainApp actif, saut réel
-  d'`e60boot`), sans dégât constaté.
+  redémarrer normalement. C'est arrivé deux fois (mire avec MainApp actif, saut
+  d'`e60boot` v0.3), sans dégât constaté.
+- Après un saut d'`e60boot` v0.5 : attendre d'abord 90 s, car le watchdog peut redémarrer la
+  liseuse tout seul. Il ne couvre probablement pas tout le démarrage du second noyau : sans
+  redémarrage après ce délai, retirer la batterie.
 - Après tout redémarrage, `customrun.sh` doit être reposé pour retrouver telnet.

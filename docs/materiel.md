@@ -17,6 +17,18 @@ GPL de Samsung. Les points déduits sont signalés comme tels.
 | Audio / alimentation | WM8960 / MAX8698 |
 | USB | Samsung `04E8:2053`, « File-backed Storage Gadget » (vu comme disque) |
 | Horloge | RTC matérielle (`/proc/driver/rtc`, `hwclock`) |
+| Voyant bleu | GPJ1(0), aussi commandé par `/proc/power_led` |
+
+### Registres utiles à l'exploration du noyau
+
+Lus sur la liseuse avec `devmem` (voir [noyau.md](noyau.md)) :
+
+| Registre | Adresse | Relevé |
+|---|---|---|
+| UFCON de l'UART0 | 0xEC000008 | `0x51` : FIFO active (bit 0) sous le noyau Samsung |
+| INFORM6 / INFORM7 | 0xE0108418 / 0xE010841C | non utilisés par le noyau Samsung ; INFORM6 vérifié conservé après un reset logiciel, les deux relus après un reset watchdog |
+| RST_STAT | 0xE0108300 | 4 après un reset watchdog, 8 après un reset logiciel (8 aussi relevé avant celui-ci : cette valeur ne lui est pas propre) |
+| GPJ1DAT | 0xE0300224 | bit 0 = voyant bleu (1 = allumé) |
 
 ## Logiciel
 
@@ -26,7 +38,7 @@ GPL de Samsung. Les points déduits sont signalés comme tels.
 | Bibliothèque C | glibc **2.6.1** (`ld-2.6.1.so`) |
 | Shell | BusyBox 1.14 (`ash`) : `sleep` en secondes entières, pas de `tail -f` sûr en telnet |
 | Interface Samsung | `MainApp -qws` (Qt Embedded 4.5.1), dans `/usr/local/Trolltech/QtEmbedded-4.5.1-arm/bin`, lancé par `/etc/init.d/rcS`, **non relancé automatiquement** s'il s'arrête |
-| Chien de garde | présent mais non utilisé (arrêter MainApp ne redémarre pas la liseuse) |
+| Chien de garde (watchdog) | présent mais non utilisé par Samsung (arrêter MainApp ne redémarre pas la liseuse) ; `e60boot` s'en sert, 32 s au plus |
 | Firmware | 1002.0 avec la modification « bohwaz » (exécute `/home/Custom/customrun.sh` une fois, `permarun.sh` à chaque démarrage) |
 
 ## Partitions et montages
@@ -57,4 +69,5 @@ tester sans risque, l'accès à la console série (soudure). **Hors du périmèt
 projet « sans soudure ».
 
 Une exploration limitée et expérimentale (démarrer un second noyau depuis la mémoire vive, sans
-flasher) est décrite dans [noyau.md](noyau.md) ; le saut réel ne fonctionne pas.
+flasher) est décrite dans [noyau.md](noyau.md) ; le noyau d'origine a pu être relancé ainsi une
+fois.

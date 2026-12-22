@@ -1,12 +1,15 @@
 # Exploration du noyau (expérimental)
 
-> **ATTENTION : expérimental, le saut réel ne fonctionne pas.** L'unique essai de démarrage
-> d'un second noyau sur la liseuse a **figé l'appareil** : il a fallu **retirer la batterie**.
-> Aucun dégât constaté, mais la cause n'est pas connue. Rien de tout cela n'est nécessaire
+> **ATTENTION : expérimental, à vos risques.** Un second noyau a été démarré depuis la mémoire
+> vive **une seule fois** (`e60boot` v0.5, 22 décembre 2026) ; l'essai n'a pas encore été répété.
+> Une version précédente (v0.3) avait **figé l'appareil** : il avait fallu **retirer la
+> batterie**, sans dégât constaté. Cela peut se reproduire. Rien de tout cela n'est nécessaire
 > pour utiliser KOReader ou le menu de démarrage.
 >
 > - **`/dev/mmcblk0p7` contient le noyau de secours : ne jamais y toucher.**
 > - `/dev/mmcblk0p6` (noyau normal) est seulement **lu**, jamais écrit.
+> - **Rien n'est écrit dans les partitions du noyau ou du système** : tout redémarrage normal
+>   relance le noyau d'origine.
 
 ## But
 
@@ -20,11 +23,12 @@ mémoire vive (à la manière de kexec), sans soudure et sans rien flasher.
 | K1 | diagnostic du noyau en place (lecture seule) | ✅ |
 | K2 | recherche des sources GPL du noyau Samsung | ✅ |
 | K3 | noyau reconstruit, module de test `e60_k3` chargé puis déchargé sur la liseuse | ✅ |
-| K4 | module `e60boot` (« second boot ») validé dans QEMU | ✅ 3 essais sur 3 |
-| K5a | `e60boot` sur la liseuse : chargement et `check`, **sans saut** | ✅ |
-| K5b | `e60boot` sur la liseuse : **saut réel** | ❌ liseuse figée |
-
-Une version 0.4 d'`e60boot` est en préparation.
+| K4 | module `e60boot` (« second boot ») v0.3 validé dans QEMU | ✅ 3 essais sur 3 |
+| K5a | v0.3 sur la liseuse : chargement et `check`, **sans saut** | ✅ |
+| K5b | v0.3 sur la liseuse : saut vers un noyau | ❌ liseuse figée |
+| K6b, v0.4 | saut vers une charge de test, puis reset automatique par watchdog | ✅ saut et reset ; ❌ préparation de l'écran |
+| K6b, v0.5 | même essai | ✅ écran compris |
+| K6c, v0.5 | saut vers un noyau | ✅ **second noyau démarré**, un seul essai |
 
 ## K1 : le noyau en place
 
@@ -79,50 +83,24 @@ arm-linux-gnueabi-strip --strip-debug e60_k3.ko
 
 `e60boot` reçoit un zImage (et un initrd facultatif) par `/proc/e60boot/`, prépare tout en
 mémoire vive, puis coupe la MMU et les caches, recopie l'image et saute dedans. Il est écrit de
-zéro et **n'écrit sur aucun périphérique bloc**. Conception, paramètres, interface et risques :
-[README_K4.md](../src/noyau/e60boot/README_K4.md).
+zéro et **n'écrit sur aucun périphérique bloc**. Conception, paramètres, témoins et risques :
+[README.md du module](../src/noyau/e60boot/README.md).
 
-```sh
-cd src/noyau/e60boot
-make e60 E60_KDIR=/chemin/vers/linux-2.6.29.4
-# attendu : 6324174624557487095fac784d799397  out_e60/e60boot.ko
-```
-
-Test dans QEMU (machine `realview-pb-a8`, noyau 2.6.29.4 vanilla) : **3 essais réussis sur 3**,
-chacun avec 4 sauts enchaînés ([RESUME.txt](../src/noyau/e60boot/tests/RESUME.txt)).
+La v0.3 a réussi 3 essais sur 3 dans QEMU (machine `realview-pb-a8`, noyau 2.6.29.4 vanilla). La
+v0.5 aussi, avec en plus un saut vers la charge de test
+([RESUME.txt](../src/noyau/e60boot/tests/RESUME.txt)).
 
 **Limite importante** : QEMU ne simule ni les caches (dont le L2), ni l'écran, ni la mémoire
 MMC, ni le Wi-Fi de l'E60. Ce test valide la logique du module, pas son comportement sur la
 vraie liseuse, comme K5b l'a montré.
 
-### Défaut connu de la version 0.3
+## K5 : la v0.3 sur la liseuse
 
-Les fonctions d'écriture de `cmdline` et `go` retirent le retour à la ligne final, puis renvoient
-le nombre d'octets **après** ce retrait. Le programme appelant croit l'écriture incomplète et
-réécrit le `\n` seul :
+**K5a, sans saut : réussi.** Module chargé (machine 1826 reconnue), noyau de `mmcblk0p6` sans son
+en-tête de 64 octets chargé en mémoire (1 692 764 octets, crc32 `308aedef`), verdict « PRET »,
+`check` réussi, `rmmod` correct.
 
-- `cmdline` : la ligne de commande est **effacée** ;
-- `go` : après un `check`, le `\n` seul est refusé (« chaine de confirmation incorrecte »),
-  sans conséquence.
-
-Contournement : écrire **sans retour à la ligne**, avec `printf` et non `echo` :
-
-```sh
-printf '%s' "root=/dev/mmcblk0p1 ..." > /proc/e60boot/cmdline
-printf '%s' check > /proc/e60boot/go
-```
-
-Le code publié est celui qui a été essayé, défaut compris.
-
-## K5a : vérification sans saut (réussie)
-
-Sur la liseuse : module chargé (machine 1826 reconnue), noyau de `mmcblk0p6` sans son en-tête de
-64 octets chargé en mémoire (1 692 764 octets, crc32 `308aedef`), verdict « PRET », `check`
-réussi (tout est préparé, puis libéré, sans saut), `rmmod` correct.
-
-## K5b : saut réel (échoué)
-
-Un seul essai, le 22 décembre 2026 :
+**K5b, saut réel : échoué.** Un seul essai, le 22 décembre 2026 :
 
 - la liseuse s'est **figée**, l'écran gardant la dernière image de MainApp, sans réponse au ping ;
 - le second noyau n'a **jamais atteint `rcS`** : le `customrun.sh` posé avant le saut n'a été
@@ -130,14 +108,172 @@ Un seul essai, le 22 décembre 2026 :
 - après **retrait de la batterie**, démarrage normal, menu compris ; horloge intacte, aucun
   dégât constaté.
 
-**La cause n'est pas connue.** Le blocage se situe entre le saut et l'init du second noyau. Ce
-ne sont que des hypothèses, aucune n'est vérifiée :
+**Ne pas utiliser la v0.3.**
 
-- trampoline ou décompresseur du noyau ;
-- caches, en particulier le L2, que QEMU ne simule pas ;
-- état de l'écran, de la MMC ou du contrôleur d'interruptions laissé par le premier noyau.
+### Cause du blocage
 
-**Ne pas refaire ce saut** en espérant un autre résultat avec la version 0.3.
+Le décompresseur du noyau affiche « Uncompressing Linux... » sur le port série avant tout le reste.
+Dans `plat-s3c/include/plat/uncompress.h`, sa fonction `putc()` attend une place dans la FIFO de
+l'UART0 quand cette FIFO est active. Mais la taille de la FIFO (`fifo_max`) reste à 0, car
+`arch_detect_cpu()` est vide pour le S5PC100 : la place n'arrive jamais et la **boucle est sans
+fin**.
+
+- Au démarrage normal, le message s'affiche : le chargeur d'amorçage laisse donc la FIFO coupée.
+- Le premier noyau l'active, et rien ne la coupe avant le saut. Valeur d'UFCON lue sur la
+  liseuse : `0x51`, donc FIFO active (bit 0).
+- La vraie fonction `putc()` du noyau d'origine, exécutée sous `qemu-arm`, ne revient jamais avec
+  cette valeur, et revient avec UFCON = 0.
+
+La v0.5 coupe la FIFO juste avant le saut. La v0.5 diffère aussi de la v0.3 sur d'autres points
+(écran, watchdog, DMA), et aucun contre-essai avec la FIFO laissée active n'a été fait.
+
+## K6 : watchdog, témoins et second noyau
+
+La v0.4 a ajouté de quoi observer et rattraper un saut :
+
+- un **watchdog** armé avant le saut, qui redémarre la liseuse en cas de blocage ;
+- des **éclairs du voyant bleu** à chaque étape ;
+- des **témoins** dans les registres INFORM6 et INFORM7, relisibles après le redémarrage ;
+- une **charge de test**, qui valide le saut sans lancer de noyau.
+
+### K6b : saut vers la charge de test
+
+| | v0.4 | v0.5 |
+|---|---|---|
+| Saut et reset automatique par watchdog | ✅ | ✅ |
+| INFORM6 (`0xE0108418`) | `E60B038E` | `E60B018E` |
+| INFORM7 (`0xE010841C`) | `04030000` | `14033014` |
+| RST_STAT (`0xE0108300`) | 4 (watchdog) | 4 (watchdog) |
+| Préparation de l'écran | ❌ code 3 | ✅ code 1 |
+
+L'écran a demandé 20 ms ; la v0.4 n'attendait que 10 ms.
+
+### K6c : second noyau démarré
+
+Le 22 décembre 2026, la v0.5 a relancé depuis la RAM **le noyau d'origine de la liseuse**, relu
+dans `mmcblk0p6` en lecture seule. Le démarrage est allé jusqu'au menu et à l'interface Samsung.
+
+Preuves que c'est bien le second noyau qui tournait :
+
+- `/proc/cmdline` contient `s3c2410_wdt.tmr_atboot=1`, option donnée seulement au second noyau ;
+- INFORM6 = `E60B0170` : écran prêt, saut vers le noyau effectué ;
+- le logo est apparu 12 s au plus après les éclairs, donc avant les 30 s du watchdog ;
+- l'uptime de 238 s correspond à l'heure du saut : aucun reset depuis.
+
+### Limites
+
+- **Un seul essai réussi**, pas encore répété.
+- **USB** : le disque de la liseuse (`NO NAME`) n'apparaît pas dans le second noyau. Cause non
+  prouvée ; piste : le contrôleur USB OTG, mis au repos avant le saut (bit 4 du paramètre
+  `quiesce`).
+- **Wi-Fi** : aucun point d'accès au début, puis accès rétabli dans le second noyau.
+- **Watchdog** probablement inactif pendant une partie du démarrage du second noyau : un blocage à
+  ce moment obligerait à retirer la batterie.
+- Seul le noyau Samsung lui-même a été relancé, **pas encore un noyau modifié**.
+
+### Suite prévue
+
+1. Corriger l'USB dans le second noyau.
+2. Répéter l'essai.
+3. Essayer un noyau modifié.
+
+## Procédure de K6c
+
+> **Risque** : la liseuse peut se figer et obliger à **retirer la batterie**. Avant de commencer :
+> sauvegarder `/home`, charger la batterie, et vérifier que le noyau est bien celui décrit en K1.
+> Ne continuer que si **chaque** contrôle donne la valeur attendue.
+
+**1. Compiler le module** sur l'ordinateur (sources préparées comme en K3) :
+
+```sh
+cd src/noyau/e60boot
+make e60 E60_KDIR=/chemin/vers/linux-2.6.29.4
+# attendu : 48db0a70b306e16ce6cde153d3e5b413  out_e60/e60boot.ko
+```
+
+**2. Préparer le script `customrun_k6c.sh`.** Il désarme le watchdog du second noyau, qui sinon
+redémarre la liseuse au bout de 30 s, puis note la preuve et lance telnet :
+
+```sh
+#!/bin/sh
+echo V > /dev/watchdog
+{ date; cat /proc/uptime /proc/cmdline; } > /home/Custom/0_k6c.txt 2>&1
+setsid nohup /bin/sh /home/Custom/telnet.sh < /dev/null > /dev/null 2>&1 &
+exit 0
+```
+
+**3. Copier** `e60boot.ko` et ce script dans `/home/E60/k6/`, puis ouvrir une console telnet
+([telnet.md](telnet.md)). Les commandes suivantes se lancent sur la liseuse. Vérifier le module :
+
+```sh
+md5sum /home/E60/k6/e60boot.ko
+```
+
+**4. Lire le noyau d'origine** (lecture seule, sans son en-tête de 64 octets) :
+
+```sh
+dd if=/dev/mmcblk0p6 of=/tmp/zImage bs=4 skip=16 count=423191
+md5sum /tmp/zImage      # attendu : eac95e7c77e0edea09e560b2b4832796
+```
+
+**5. Charger et contrôler, sans saut :**
+
+```sh
+insmod /home/E60/k6/e60boot.ko expect_kernel_restart=0xc0051124 expect_mach=1826
+cat /tmp/zImage > /proc/e60boot/kernel
+cat /proc/cmdline > /proc/e60boot/cmdline
+echo clear > /proc/e60boot/breadcrumb
+echo 666000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_setspeed
+echo check > /proc/e60boot/go
+cat /proc/e60boot/status
+```
+
+Attendu : crc32 `308aedef`, verdict `PRET`, ligne de commande transmise terminée par
+`s3c2410_wdt.tmr_atboot=1 s3c2410_wdt.tmr_margin=30`, et coupure de la FIFO de l'UART : `oui`.
+
+**6. Recommandé : d'abord le saut de test** (K6b), sans noyau. Garder le `customrun.sh` habituel
+pour retrouver telnet ensuite, et utiliser la commande de l'étape 8 avec la chaîne
+`JE-CONFIRME-TEST-LED`. Attendu : 1, 2 puis 3 éclairs, voyant fixe, 5 éclairs, voyant fixe, puis
+redémarrage seul environ 30 s après le saut. Ensuite :
+
+```sh
+devmem 0xE0108418       # attendu : 0xE60B018E
+devmem 0xE0108300       # attendu : 0x00000004
+```
+
+Reprendre alors aux étapes 4 et 5 : le redémarrage a vidé la mémoire.
+
+**7. Poser le script** à la place du `customrun.sh` habituel (il ne s'exécute qu'une fois) :
+
+```sh
+cp /home/E60/k6/customrun_k6c.sh /home/Custom/customrun.sh
+sync
+```
+
+**8. Le saut.** MainApp est arrêté d'abord ; la session telnet est perdue :
+
+```sh
+kill $(pidof MainApp); killall esd; sleep 5
+echo 666000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_setspeed
+sync; sync; sleep 2
+printf 'JE-CONFIRME-BOOT-E60' > /proc/e60boot/go
+```
+
+| Observation | Sens |
+|---|---|
+| 1, 2, 3 éclairs, voyant fixe, puis logo Samsung | le second noyau démarre |
+| logo, puis redémarrage vers 30 s | `customrun.sh` n'a pas désarmé le watchdog |
+| redémarrage seul, écran inchangé | blocage rattrapé par le watchdog ; lire les témoins |
+| rien après 90 s | blocage non couvert par le watchdog : **retirer la batterie** |
+
+**9. Vérifier**, dans le second noyau :
+
+```sh
+cat /proc/cmdline       # doit contenir s3c2410_wdt.tmr_atboot=1
+devmem 0xE0108418       # attendu : 0xE60B0170
+```
+
+Pour revenir au noyau d'origine : redémarrage complet (appui long).
 
 ## Licence
 
