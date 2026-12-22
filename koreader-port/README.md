@@ -4,13 +4,16 @@ Les chemins sont ceux de la liseuse, relatifs à `/home` :
 
 ```
 E60/lancer_koreader.sh                              -> /home/E60/lancer_koreader.sh
+E60/menu_demarrage.sh                               -> /home/E60/menu_demarrage.sh (V1, menu de démarrage)
 E60/test_e60.lua, E60/test_stylet.sh                -> /home/E60/
 koreader/ffi/framebuffer_s3cepd.lua                 -> /home/koreader/ffi/
 koreader/frontend/device.lua                        -> /home/koreader/frontend/ (remplace l'original)
 koreader/frontend/device/samsunge60/*.lua           -> /home/koreader/frontend/device/samsunge60/
 ```
 
-`E60/tsp2ev` n'est pas fourni : le compiler avec `../src/tsp2ev/build.sh`.
+`E60/tsp2ev` et `E60/menu_e60` ne sont pas fournis : les compiler avec
+`../src/tsp2ev/build.sh` et `../src/menu_e60/build.sh`. Les scripts de démarrage
+(`Custom/customrun.sh`, `Custom/permarun.sh`) sont dans `../scripts/` (voir `../docs/menu.md`).
 
 `patches/frontend_device.lua.diff` montre la seule modification apportée à
 `frontend/device.lua` de KOReader v2026.07.1 (sélection du device `samsunge60` quand

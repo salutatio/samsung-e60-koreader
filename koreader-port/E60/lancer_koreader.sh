@@ -18,6 +18,9 @@
 #   4. arret de tsp2ev (SIGTERM, attente bornee, JAMAIS kill -9), tsp2ev --verifier
 #   5. relance TOUJOURS MainApp, avec l'environnement qu'il avait au depart.
 #      Le Wi-Fi reste coupe : le reactiver dans l'interface Samsung.
+# Lance aussi par menu_demarrage.sh (menu de demarrage) : MainApp est alors DEJA arrete et
+# son environnement deja sauve dans mainapp.env ; le lanceur le constate ("MainApp ne tourne
+# pas"), garde mainapp.env tel quel et continue normalement.
 # Variables optionnelles : KO_E60_NIBBLE_SWAP=1, KO_E60_DEBUG=1 (reader.lua -d),
 #   KO_E60_STYLET=0 (ne pas toucher au Wi-Fi ni au stylet : boutons seuls).
 # Les variables LK_* ne servent qu'aux tests sur PC (chemins) ; ne pas les definir.
@@ -68,7 +71,14 @@ mainapp_pids() {
     if [ -z "$p" ]; then
         p="$(ps | grep '[M]ainApp' | sed 's/^ *//' | cut -d' ' -f1)"
     fi
-    echo $p
+    # ignore les processus termines (zombies, etat Z) : un MainApp tue mais pas encore
+    # recupere par init ne doit ni bloquer la relance ni faire croire qu'il tourne
+    r=""
+    for q in $p; do
+        st="$(cut -d' ' -f3 "/proc/$q/stat" 2>/dev/null)"
+        [ -n "$st" ] && [ "$st" != "Z" ] && r="$r $q"
+    done
+    echo $r
 }
 
 relaunch_mainapp() {
@@ -238,7 +248,11 @@ if [ -n "$PIDS" ]; then
     fi
     log "MainApp arrete"
 else
-    log "MainApp ne tourne pas"
+    if [ -s "$MAINAPP_ENV" ]; then
+        log "MainApp ne tourne pas (deja arrete, par exemple par menu_demarrage.sh) : $MAINAPP_ENV conserve"
+    else
+        log "MainApp ne tourne pas et $MAINAPP_ENV absent : la relance utilisera l'environnement herite"
+    fi
 fi
 
 # --- 2. Stylet (facultatif) ----------------------------------------------------

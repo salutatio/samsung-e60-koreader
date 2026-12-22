@@ -1,0 +1,185 @@
+# Menu de démarrage « KOReader ou Samsung » (V1)
+
+À chaque démarrage, après l'écran d'accueil Samsung, la liseuse affiche un menu :
+
+- bouton **Page suivante** (Next) → **KOReader** ;
+- bouton **Page précédente** (Prev) → **interface Samsung** ;
+- **aucune touche pendant 10 s** → interface Samsung (choix par défaut).
+
+Plus besoin de telnet ni d'ordinateur pour lancer KOReader. En quittant KOReader
+(menu → Exit), l'interface Samsung revient comme en V0.
+
+<p>
+<img src="photos/menu_demarrage_clavier.jpg" alt="Menu de démarrage sur la liseuse" width="300">
+<img src="photos/lancement_koreader.jpg" alt="Lancement de KOReader" width="300">
+<img src="photos/retour_samsung.jpg" alt="Retour à l'interface Samsung" width="300">
+</p>
+
+*Photos de la vraie liseuse : le menu, l'écran affiché après Next, l'écran affiché avant
+le retour à l'interface Samsung.*
+
+Aperçus générés en simulation (image exacte écrite dans le framebuffer, convertie par
+`tests/menu/fb2png.py`) :
+
+<p>
+<img src="images/apercu_menu.png" alt="Aperçu du menu (simulation)" width="300">
+<img src="images/apercu_message.png" alt="Aperçu du message (simulation)" width="300">
+</p>
+
+## Fichiers
+
+| Fichier (dépôt) | Sur la liseuse | Rôle |
+|---|---|---|
+| `koreader-port/E60/menu_demarrage.sh` | `/home/E60/menu_demarrage.sh` | script du menu (attente, arrêt de MainApp, choix, relance) |
+| `src/menu_e60/` → `menu_e60` | `/home/E60/menu_e60` | programme C sans libc qui dessine le menu et lit les touches |
+| `koreader-port/E60/lancer_koreader.sh` | `/home/E60/lancer_koreader.sh` | lanceur de KOReader (nouvelle version, accepte MainApp déjà arrêté) |
+| `scripts/Custom/customrun_menu_test.sh` | `/home/Custom/customrun.sh` | **phase 1** : essai unique (telnet + menu, une seule fois) |
+| `scripts/phase2/permarun.sh` | `/home/Custom/permarun.sh` | **phase 2** : menu à chaque démarrage |
+| `tests/menu/` | — | simulation sur PC (`simulation.sh`, `fb2png.py`, résultats) |
+
+`tsp2ev` (V0) est aussi nécessaire : `menu_demarrage.sh` s'en sert pour vérifier l'état
+du stylet (`tsp2ev --verifier`), et KOReader pour le stylet.
+
+## Fonctionnement
+
+`rcS` (script de démarrage du firmware) exécute `customrun.sh` ou `permarun.sh` **au
+premier plan, avant MainApp**. Ces scripts ne font que lancer `menu_demarrage.sh`
+**détaché** (`setsid nohup ... &`) et rendent la main immédiatement : le démarrage
+n'est jamais retardé ni bloqué.
+
+`menu_demarrage.sh` déroule ensuite :
+
+0. `E60/MENU_OFF` existe → sortie immédiate, rien n'est touché. Verrou
+   (`/tmp/menu_demarrage.lock`) contre un double lancement.
+1. **Attente de l'état A** : MainApp lancé, tenant le stylet avec `ktouchparserd` actif
+   (`tsp2ev --verifier` = 1), vérifié toutes les 2 s, **90 s au plus**, puis confirmé
+   3 s plus tard (même pid, même état). Sinon : on ne touche à rien, l'interface
+   Samsung reste. Raison : arrêter MainApp entre l'ouverture du stylet et le démarrage de
+   son parseur bloquerait le processus en état D (voir [stylet.md](stylet.md)).
+2. Sauvegarde de l'environnement de MainApp (`/proc/PID/environ` → `E60/mainapp.env`),
+   puis arrêt de MainApp (SIGTERM, SIGKILL après 5 s). Si MainApp ne s'arrête pas :
+   **abandon sans rien dessiner**.
+3. `menu_e60 menu 10` dessine le menu (rafraîchissement complet eFULL) puis lit
+   `/dev/input/event0`, ouvert seulement **après** l'affichage (les touches appuyées
+   avant sont ignorées) :
+   code 11 (Next) → 10, code 19 (Prev) → 20, délai écoulé → 30.
+   Chaque appel de `menu_e60` est surveillé : s'il ne rend pas la main à temps, il est
+   tué et on revient à Samsung.
+4. Next : message « Lancement de KOReader / Veuillez patienter… », puis
+   `lancer_koreader.sh` (qui coupe le Wi-Fi, lance `tsp2ev` et KOReader, et relance
+   MainApp à la sortie). Prev ou délai : message « Interface Samsung / Chargement… »,
+   puis relance de MainApp avec son environnement d'origine.
+
+Quoi qu'il arrive après l'arrêt de MainApp (erreur, code inattendu, signal reçu),
+un `trap` relance MainApp ; un `menu_e60` encore présent est d'abord arrêté.
+
+### Règles de sécurité appliquées
+
+- **Ne jamais dessiner pendant que MainApp tourne** (affichage concurrent = liseuse
+  figée, constaté en V0, voir [securite.md](securite.md)) : `menu_e60` n'est lancé
+  qu'après avoir constaté l'arrêt de MainApp.
+- **Attendre l'état A** avant d'arrêter MainApp (pas de processus bloqué en état D).
+- **Samsung par défaut** : 10 s sans touche, état A jamais atteint, fichier manquant,
+  écran ou touches inutilisables → interface Samsung.
+- **Rien ne bloque `rcS`** : tout est détaché.
+- Codes de sortie de `menu_e60` : 1 usage, 2 écran (`/dev/fb0`) inutilisable,
+  3 touches illisibles. Code 2 : retour direct à Samsung ; autres erreurs : écran
+  effacé puis Samsung.
+
+## Installation
+
+Prérequis : la V0 installée et fonctionnelle (KOReader, `tsp2ev`, `lancer_koreader.sh`),
+voir [koreader.md](koreader.md).
+
+1. Compiler `menu_e60` : `sh src/menu_e60/build.sh` (empreinte attendue ci-dessous).
+2. Liseuse branchée en USB, copier dans `E60/` : `menu_e60`, `menu_demarrage.sh`, et la
+   nouvelle version de `lancer_koreader.sh` (depuis `koreader-port/E60/`).
+3. Vérifier les empreintes sur le disque USB (`MD5SUMS`).
+
+### Phase 1 : essai unique (recommandé d'abord)
+
+Copier `scripts/Custom/customrun_menu_test.sh` sous le nom **`Custom/customrun.sh`**
+(md5 `16ddb43fe4f8014adf4ec0b68b427d04`). Ce lanceur démarre la console telnet **et** le
+menu. Le firmware l'exécute **une seule fois** puis le renomme `customrun-DATE.sh` :
+si quelque chose se passe mal, le démarrage suivant est normal (ni menu, ni telnet).
+Pour refaire l'essai, recopier le fichier.
+
+### Phase 2 : menu permanent (après validation de la phase 1)
+
+Copier `scripts/phase2/permarun.sh` sous le nom **`Custom/permarun.sh`**
+(md5 `092e8397b546e42a89d72afec0cb427d`). `rcS` l'exécute à **chaque** démarrage. La
+ligne telnet y est commentée (console sans mot de passe : à décommenter seulement sur un
+réseau domestique de confiance).
+
+État : la phase 2 n'a **pas encore été installée** sur la liseuse de test (la phase 1 a
+été validée).
+
+## Désactiver / désinstaller
+
+- **Désactiver sans rien supprimer** : créer le fichier vide `E60/MENU_OFF` sur le disque
+  USB (le supprimer pour réactiver). Le menu sort alors immédiatement sans rien toucher.
+- **Désinstaller la phase 2** : supprimer `Custom/permarun.sh`.
+- Facultatif : supprimer `E60/menu_e60`, `E60/menu_demarrage.sh`, `E60/menu.log`,
+  `E60/mainapp.env`. L'ancien lancement depuis telnet reste possible.
+
+## Journaux
+
+- `E60/menu.log` : déroulement du menu (attente de l'état A, arrêt de MainApp, code de
+  `menu_e60`, relance). Limité à environ 100 Ko.
+- `E60/koreader.log` : lanceur de KOReader (comme en V0).
+- `Custom/0_customrun_lance.txt` : date du dernier passage du lanceur de la phase 1.
+
+## Résultats mesurés sur la liseuse
+
+| Essai | Résultat |
+|---|---|
+| Phase 1 (`customrun.sh` unique : telnet + menu) | ✅ menu affiché après l'accueil Samsung, net et lisible |
+| Délai d'attente de l'état A | état A atteint **8 s** après le lancement du script |
+| Apparition du menu | environ **+12 s** (état A + 3 s de confirmation + arrêt de MainApp) |
+| Next → KOReader, **sans telnet** | ✅ stylet actif, sortie code 0, `tsp2ev` arrêté en 1 s, état B, MainApp relancé |
+| Aucune touche pendant 10 s → Samsung | ✅ code 30, MainApp relancé |
+| Prev → Samsung | non testé sur la liseuse (même chemin que le délai ; validé en simulation) |
+| Phase 2 (permanent) | pas encore installée |
+
+### Simulation sur PC
+
+`tests/menu/simulation.sh` rejoue le démarrage avec des bouchons (faux `rcS`, faux MainApp,
+faux `tsp2ev`, faux `luajit`, touches injectées par une FIFO, écran = fichier) ; le vrai
+binaire ARM `menu_e60` tourne sous `qemu-arm`. 14 cas : Next, Prev, délai, état A jamais
+atteint, écran en échec, touches en échec, `menu_e60` bloqué, fichiers absents, `MENU_OFF`,
+MainApp qui résiste à SIGTERM, double lancement, lanceur refusé, signal pendant le menu,
+non-régression du lancement depuis telnet. Résultat : **14 cas réussis, 0 en échec**
+([resultats_simulation.txt](../tests/menu/resultats_simulation.txt)).
+
+```sh
+sh src/menu_e60/build.sh                       # construit src/menu_e60/menu_e60
+cd tests/menu && busybox ash simulation.sh     # tous les cas (ou : ... simulation.sh next prev)
+```
+
+Prérequis : `busybox`, `qemu-arm` (paquet `qemu-user`), Python 3 + Pillow pour
+`fb2png.py`. Ne pas lancer sur une machine où tourne un processus nommé `MainApp`
+(la simulation tue ceux qu'elle trouve).
+
+## Construction de `menu_e60` et police
+
+```sh
+sh src/menu_e60/build.sh
+# attendu : 301ea0e7574f68233efe89b8cf06f251  menu_e60
+```
+
+Même chaîne que `epdtest`/`tsp2ev` (`arm-linux-gnueabi-gcc` 13.3.0, sans libc). Empreinte
+retrouvée à l'identique lors de la préparation de ce dépôt.
+
+La police est intégrée sous forme de glyphes bitmap 4 bits dans `font_data.h`, **fourni**
+dans le dépôt pour que la construction soit reproductible. Pour le régénérer (outil hôte,
+Python 3 + Pillow, police DejaVu Sans Bold) :
+
+```sh
+cd src/menu_e60
+python3 -I genfont.py /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf > font_data.h
+```
+
+(Si `font_data.h` est absent, `build.sh` le régénère ainsi.) Avec DejaVu 2.37 et
+Pillow 13.0.0 / FreeType 2.14.3, le fichier obtenu est identique à celui du dépôt ;
+une autre version peut donner un rendu (et donc une empreinte) légèrement différent.
+Licence de la police : [src/menu_e60/FONT_LICENSE.txt](../src/menu_e60/FONT_LICENSE.txt).

@@ -1,0 +1,94 @@
+== cas next : Page suivante -> KOReader
+   ok   : customrun rend la main immediatement
+   ok   : customrun renomme (une seule fois)
+   ok   : etat A attendu avant l'arret
+   ok   : environnement sauve
+   ok   : choix KOReader
+   ok   : message de lancement affiche
+   ok   : lanceur : MainApp deja arrete, env conserve
+   ok   : KOReader lance sans MainApp, stylet (FIFO) pret
+   ok   : tsp2ev arrete avant relance
+   ok   : MainApp relance une fois (par le lanceur)
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+   ok   : verrou supprime
+== cas prev : Page precedente -> Samsung
+   ok   : choix Samsung
+   ok   : message Samsung affiche
+   ok   : KOReader non lance
+   ok   : MainApp relance une fois
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+== cas delai : touches ignorees (relachement, repetition, autre touche) puis 10 s -> Samsung
+   ok   : aucune touche valide -> delai ecoule
+   ok   : Samsung
+   ok   : MainApp relance une fois
+   ok   : MainApp tourne a la fin
+== cas jamais_a : MainApp n'atteint jamais l'etat A -> on ne touche a rien
+   ok   : abandon journalise
+   ok   : aucun dessin
+   ok   : MainApp d'origine jamais arrete ni relance
+   ok   : MainApp d'origine tourne
+== cas ecran_ko : le programme de dessin echoue (code 2) -> Samsung
+   ok   : echec ecran journalise
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas touches_ko : touches illisibles (code 3) -> effacement puis Samsung
+   ok   : code 3 journalise
+   ok   : ecran efface
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas bloque : le programme de dessin ne rend pas la main -> tue, Samsung
+   ok   : surveillance declenchee
+   ok   : pas d'effacement apres blocage
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas absent : menu_e60 absent -> on ne touche a rien
+   ok   : erreur journalisee
+   ok   : MainApp jamais arrete
+== cas menu_off : /home/E60/MENU_OFF -> sortie immediate
+   ok   : aucun journal ecrit
+   ok   : aucun verrou
+   ok   : MainApp jamais arrete
+   ok   : MainApp tourne
+== cas kill9 : MainApp ignore SIGTERM -> kill -9 apres 5 s, puis menu (Prev)
+   ok   : kill -9 journalise
+   ok   : choix Samsung
+   ok   : MainApp tourne a la fin
+== cas double : deux lancements (customrun + permarun) -> un seul menu
+   ok   : second lancement refuse
+   ok   : un seul menu affiche
+   ok   : MainApp tourne a la fin
+   ok   : MainApp relance une fois
+== cas lanceur_refuse : Next mais lancer_koreader.sh refuse (verrou) -> filet de securite
+   ok   : refus du lanceur
+   ok   : filet de securite
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas signal : menu_demarrage.sh tue (SIGTERM) pendant le menu -> MainApp relance
+   ok   : signal journalise
+   ok   : MainApp relance
+   ok   : MainApp tourne a la fin
+== cas lanceur_seul : lancer_koreader.sh seul (depuis telnet, MainApp actif) : non-regression
+   ok   : environnement sauve par le lanceur
+   ok   : MainApp arrete par le lanceur
+   ok   : KOReader lance sans MainApp
+   ok   : MainApp relance avec son environnement
+   ok   : MainApp tourne a la fin
+
+=== RESUME : 14 cas reussis, 0 en echec
+  ok    next
+  ok    prev
+  ok    delai
+  ok    jamais_a
+  ok    ecran_ko
+  ok    touches_ko
+  ok    bloque
+  ok    absent
+  ok    menu_off
+  ok    kill9
+  ok    double
+  ok    lanceur_refuse
+  ok    signal
+  ok    lanceur_seul
+exit=0

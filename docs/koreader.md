@@ -28,13 +28,14 @@
 ## Empreintes des binaires
 
 Compilés avec `arm-linux-gnueabi-gcc` 13.3.0 (Ubuntu 24.04) ; la compilation est
-reproductible (les deux empreintes ont été retrouvées à l'identique lors de la
+reproductible (les empreintes ont été retrouvées à l'identique lors de la
 préparation de ce dépôt) :
 
 | Binaire | md5 |
 |---|---|
 | `tsp2ev` (`src/tsp2ev/build.sh`) | `7024f98d89126360b655243fe1f6eb9e` |
 | `epdtest` (`src/epdtest/build.sh`) | `6eea9b48b899c180c34baf0abbf272da` |
+| `menu_e60` (`src/menu_e60/build.sh`, V1, voir [menu.md](menu.md)) | `301ea0e7574f68233efe89b8cf06f251` |
 
 `src/tsp2ev/build.sh test` compile aussi un test unitaire de la traduction pour le PC
 (attendu : `TEST REUSSI (0 echec(s))`).
