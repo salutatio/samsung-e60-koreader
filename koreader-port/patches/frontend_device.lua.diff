@@ -1,0 +1,14 @@
+--- a/frontend/device.lua	2026-12-21 18:13:01.239835559 +0000
++++ b/frontend/device.lua	2026-12-21 18:13:01.241549959 +0000
+@@ -3,6 +3,11 @@
+ local util = require("ffi/util")
+ 
+ local function probeDevice()
++    -- Samsung E60 (unofficial port): selected explicitly by its launcher script
++    if os.getenv("KO_E60") then
++        return require("device/samsunge60/device")
++    end
++
+     if isAndroid then
+         return require("device/android/device")
+     end

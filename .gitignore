@@ -1,0 +1,17 @@
+# Binaires compilés (reconstruire avec build.sh)
+src/epdtest/epdtest
+src/epdtest/epdtest.md5
+src/tsp2ev/tsp2ev
+koreader-port/E60/tsp2ev
+*.o
+*.elf
+*.bin
+# Archives et encodages de transfert
+*.zip
+*.tar
+*.tar.gz
+*.targz
+*.b64
+# Fichiers parasites macOS
+._*
+.DS_Store
