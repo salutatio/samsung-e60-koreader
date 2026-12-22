@@ -11,10 +11,11 @@ MK  := ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- LOCALVERSION=
 
 all: e60 qemu
 
-out_%/Kbuild: src/Kbuild src/e60boot.c src/e60boot_tramp.S
+out_%/Kbuild: src/Kbuild src/e60boot.c src/e60boot_hw.h src/e60boot_tramp.S
 	mkdir -p out_$*
 	cp src/Kbuild out_$*/Kbuild
 	cp src/e60boot.c out_$*/e60boot_main.c
+	cp src/e60boot_hw.h out_$*/e60boot_hw.h
 	cp src/e60boot_tramp.S out_$*/e60boot_tramp.S
 
 e60: out_e60/Kbuild
