@@ -21,7 +21,7 @@ cités ici sont à construire ou à extraire soi-même. Les chemins de sources d
 | v0.3 | saut vers un noyau (K5b) | **liseuse figée**, retrait de la batterie |
 | v0.4 | saut vers la charge de test (K6b) | saut et reset automatique par watchdog réussis ; préparation de l'écran en échec (code 3) |
 | v0.5 | saut vers la charge de test (K6b) | réussi, écran compris (code 1) |
-| v0.5 | saut vers un noyau (K6c) | **second noyau démarré**, jusqu'à l'interface Samsung ; un seul essai |
+| v0.5 | saut vers un noyau (K6c) | **second noyau démarré**, jusqu'à l'interface Samsung ; 2 essais réussis sur 2 |
 
 Relevés après K6b :
 
@@ -258,7 +258,7 @@ passer aussi `LDFLAGS_BUILD_ID=` à `make`, et des `KCFLAGS` sans `-fno-pic`.
 
 ## 9. Problèmes ouverts et risques
 
-- **Un seul essai K6c réussi**, pas encore répété. Seul le noyau d'origine de la liseuse a été
+- **Deux essais K6c seulement**, réussis tous les deux. Seul le noyau d'origine de la liseuse a été
   relancé, pas encore un noyau modifié.
 - **USB** : fonctionne. Le disque n'apparaissait pas au premier essai, car notre `telnet.sh` (v3)
   occupait `/home` ; script arrêté, il est apparu. Corrigé en v4 ([telnet.md](../../../docs/telnet.md)). La mise

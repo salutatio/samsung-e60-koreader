@@ -12,7 +12,7 @@ lancé au démarrage.
 > l'interface Samsung en quittant.
 >
 > Nouveau, **expérimental** : un **second noyau** a été démarré depuis la mémoire vive, sans rien
-> flasher ([docs/noyau.md](docs/noyau.md)). Un seul essai réussi à ce jour ; inutile pour KOReader.
+> flasher ([docs/noyau.md](docs/noyau.md)). Réussi 2 fois sur 2 à ce jour ; inutile pour KOReader.
 
 <p align="center">
 <img src="docs/photos/menu_demarrage_clavier.jpg" alt="Menu de démarrage KOReader / Samsung sur la liseuse" width="320">
@@ -35,7 +35,7 @@ tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
 | Stylet dans KOReader (toucher, glisser, appui long) via `tsp2ev` | ✅ |
 | Quitter KOReader → retour à l'interface Samsung | ✅ |
 | Date et heure système (horloge RTC corrigée) | ✅ |
-| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 réussi une fois avec `e60boot` v0.5, à répéter |
+| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 2 démarrages réussis sur 2 avec `e60boot` v0.5 |
 
 **Limites connues de la V1.2**
 
@@ -63,7 +63,7 @@ LICENSE              AGPL-3.0 (texte complet)
 MD5SUMS              empreintes des fichiers installés sur la liseuse (chemins relatifs à /home)
 docs/                documentation détaillée (matériel, écran, boutons, stylet, KOReader,
                      menu de démarrage, telnet, date, noyau, journal des tests, sécurité)
-docs/photos/         photos de la liseuse (menu, lancement de KOReader, retour Samsung)
+docs/photos/         photos de la liseuse (menu, KOReader, retour Samsung, second noyau)
 src/epdtest/         outil de test de l'écran (C sans libc) + build.sh
 src/tsp2ev/          pont stylet -> événements input (C sans libc) + build.sh
 src/menu_e60/        programme du menu de démarrage (C sans libc, police DejaVu intégrée)
@@ -154,9 +154,9 @@ KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/nu
 - Mise en veille / réveil.
 - Wi-Fi pendant KOReader (aujourd'hui coupé pour libérer le stylet).
 - Plus tard : gomme du stylet.
-- ~~**V1.2** : premier démarrage d'un second noyau depuis la mémoire vive~~ : fait une fois,
+- ~~**V1.2** : premier démarrage d'un second noyau depuis la mémoire vive~~ : fait,
   expérimental ([docs/noyau.md](docs/noyau.md)).
-- Second noyau, dans l'ordre : répéter l'essai, puis essayer un noyau modifié.
+- Second noyau : essayer un noyau modifié.
 - Envisagé : projet « Notes » (écriture au stylet).
 
 ## Sécurité

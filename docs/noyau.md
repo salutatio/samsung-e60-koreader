@@ -1,7 +1,7 @@
 # Exploration du noyau (expérimental)
 
 > **ATTENTION : expérimental, à vos risques.** Un second noyau a été démarré depuis la mémoire
-> vive **une seule fois** (`e60boot` v0.5, 22 décembre 2026) ; l'essai n'a pas encore été répété.
+> vive **deux fois sur deux** (`e60boot` v0.5, 22 décembre 2026).
 > Une version précédente (v0.3) avait **figé l'appareil** : il avait fallu **retirer la
 > batterie**, sans dégât constaté. Cela peut se reproduire. Rien de tout cela n'est nécessaire
 > pour utiliser KOReader ou le menu de démarrage.
@@ -28,7 +28,7 @@ mémoire vive (à la manière de kexec), sans soudure et sans rien flasher.
 | K5b | v0.3 sur la liseuse : saut vers un noyau | ❌ liseuse figée |
 | K6b, v0.4 | saut vers une charge de test, puis reset automatique par watchdog | ✅ saut et reset ; ❌ préparation de l'écran |
 | K6b, v0.5 | même essai | ✅ écran compris |
-| K6c, v0.5 | saut vers un noyau | ✅ **second noyau démarré**, un seul essai |
+| K6c, v0.5 | saut vers un noyau | ✅ **second noyau démarré**, 2 essais sur 2 |
 
 ## K1 : le noyau en place
 
@@ -160,9 +160,19 @@ Preuves que c'est bien le second noyau qui tournait :
 - le logo est apparu 12 s au plus après les éclairs, donc avant les 30 s du watchdog ;
 - l'uptime de 238 s correspond à l'heure du saut : aucun reset depuis.
 
+Second essai, le même jour : réussi aussi. Le second noyau a noté lui-même sa ligne de commande
+pendant son démarrage (`tmr_atboot=1` présent), 3,6 s après son lancement. Écran, menu, telnet,
+Wi-Fi et disque USB y fonctionnent.
+
+<img src="photos/saut_second_noyau.jpg" alt="Logo et barre Samsung dessinés par-dessus les icônes de l'accueil" width="420">
+
+Pendant le saut, le logo du second noyau se dessine **par-dessus** l'ancienne image : le noyau
+compte sur le chargeur d'amorçage pour effacer l'écran, et le saut le contourne. C'est sans
+gravité, et l'écran redevient net au rafraîchissement complet suivant.
+
 ### Limites
 
-- **Un seul essai réussi**, pas encore répété.
+- **Deux essais seulement**, réussis tous les deux.
 - **USB** : fonctionne. Le disque n'apparaissait pas au premier essai, car notre `telnet.sh` (v3)
   occupait `/home` ; script arrêté, il est apparu. Corrigé en v4 ([telnet.md](telnet.md)). La mise
   au repos du contrôleur OTG avant le saut n'était pas en cause.
@@ -173,8 +183,8 @@ Preuves que c'est bien le second noyau qui tournait :
 
 ### Suite prévue
 
-1. Répéter l'essai.
-2. Essayer un noyau modifié.
+1. Essayer un noyau modifié.
+2. Effacer l'écran avant le saut (esthétique).
 
 ## Procédure de K6c
 

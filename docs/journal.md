@@ -31,7 +31,7 @@ reprises du journal de test tenu pendant les essais.
 | K6-0, K6a | registres témoins, voyant, chargement de la v0.4 sans saut | ✅ |
 | K6b (v0.4) | saut vers une charge de test, reset par watchdog | ✅ saut et reset, ❌ préparation de l'écran |
 | K6b (v0.5) | même essai, FIFO de l'UART0 coupée, délais d'écran allongés | ✅ |
-| K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ un seul essai |
+| K6c (v0.5) | **second noyau démarré depuis la RAM** | ✅ 2 essais sur 2 |
 
 ## Résultats détaillés
 
@@ -121,6 +121,7 @@ Détails : [noyau.md](noyau.md).
 - K6c v0.5, vers 16:34 : **SECOND NOYAU DÉMARRÉ** (noyau d'origine, relu dans `mmcblk0p6`), jusqu'au menu et à l'interface Samsung, sans retrait de la batterie. Logo 12 s au plus après les éclairs.
 - Preuves : `/proc/cmdline` contient `s3c2410_wdt.tmr_atboot=1`, option donnée seulement au second noyau ; INFORM6 = `E60B0170` ; uptime de 238 s, compatible avec l'heure du saut, donc sans reset depuis.
 - Anomalies : disque USB absent dans le second noyau (expliqué ci-dessous) ; Wi-Fi sans point d'accès au début, puis rétabli dans ce même noyau.
-- Un seul essai réussi, pas encore répété. Noyau modifié : pas encore essayé.
+- Un seul essai réussi à ce stade. Noyau modifié : pas encore essayé.
 - USB, cause trouvée : câble branché, `usb_state` passe à 1 mais `/home` n'est jamais démonté et `g_file_storage` jamais chargé. Seul occupant de `/home` : `telnet.sh` (v3). Script arrêté : le disque apparaît, dans le second noyau.
 - `telnet.sh` v4 (tourne depuis `/tmp`) installé : après un redémarrage complet, disque USB présent avec telnet actif. CORRIGÉ.
+- K6c, second essai, 17:04 : RÉUSSI. `customrun.sh` atteint à 3,59 s d'uptime, `tmr_atboot=1` noté par le second noyau, INFORM6 = `E60B0170`. Telnet v4 et disque USB actifs ensemble. Logo dessiné par-dessus l'accueil non effacé (sans gravité).

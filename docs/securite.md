@@ -23,7 +23,7 @@ soit d'incidents réels (signalés).
    système de fichiers).
 9. Utiliser `tail -f` dans telnet (bloque la session).
 10. Lancer un saut d'`e60boot` avec la **v0.3** : elle a figé la liseuse. Avec la v0.5, le saut
-    reste **expérimental** (un seul démarrage de noyau réussi) : ne le tenter qu'en acceptant de
+    reste **expérimental** (deux démarrages de noyau réussis) : ne le tenter qu'en acceptant de
     devoir retirer la batterie, et en suivant la procédure de [noyau.md](noyau.md).
 
 ## Toujours
