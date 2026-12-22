@@ -1,6 +1,6 @@
 /*
  * e60boot_tramp.S - trampoline "second boot" + charge utile de test
- *                   pour e60boot.ko v0.4
+ *                   pour e60boot.ko v0.5
  *
  * Copyright (C) 2026  contributeurs E60_kernel
  * Licence : GPL v2 (comme le noyau Linux).

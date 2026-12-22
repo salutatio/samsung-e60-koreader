@@ -14,6 +14,16 @@
  * noyaux >= 2.6.30, GPL v2) et de arm_machine_restart()/
  * setup_mm_for_reboot() de 2.6.29.
  *
+ * v0.5 :
+ *  - UART0 rendue sans FIFO avant le saut : avec la FIFO active, le putc()
+ *    du decompresseur boucle sans fin sur S5PC100 (voir e60boot_hw.h) ;
+ *  - preparation EPD refaite : delais plus longs et bornes au total, un code
+ *    par point d'echec, INFORM7 toujours renseigne, bus jamais laisse en
+ *    plein cycle ;
+ *  - watchdog arme AVANT la preparation EPD et la mise au repos, puis
+ *    recharge juste avant le trampoline ;
+ *  - refus si la cmdline transmise depasse COMMAND_LINE_SIZE.
+ *
  * v0.4 :
  *  - les ecritures dans cmdline/go renvoient le nombre d'octets RECU
  *    (v0.3 renvoyait la longueur sans le '\n' final : ecriture courte,
@@ -69,7 +79,7 @@
 #include <asm/system.h>
 #include <asm/mach-types.h>
 
-#define E60_VERSION	"0.4"
+#define E60_VERSION	"0.5"
 #define GO_MAGIC	"JE-CONFIRME-BOOT-E60"
 #define TEST_MAGIC	"JE-CONFIRME-TEST-LED"
 
@@ -126,38 +136,23 @@
 #define ST_RESTART	0x18	/* appel de kernel_restart() */
 #define ST_HOOK		0x20	/* crochet atteint (apres device_shutdown) ou saut direct */
 #define ST_IRQOFF	0x30
+#define ST_WDT0		0x31	/* watchdog arme une premiere fois */
+/* 0x32, 0x33 : sous-etapes EPD, voir e60boot_hw.h */
 #define ST_EPD		0x34
 #define ST_QUIESCED	0x38
-#define ST_WDT		0x3c
+#define ST_UART		0x3a	/* FIFO de l'UART0 coupee */
+#define ST_WDT		0x3c	/* watchdog recharge */
 #define ST_TRAMP	0x3f	/* appel du trampoline */
-
-/* codes EPD (bits 11..8 du temoin) */
-#define EPD_NONE	0
-#define EPD_OK		1	/* Broadsheet en mode RUN, moteur d'affichage libre */
-#define EPD_BADCFG	2	/* GPF2CON inattendu : rien touche */
-#define EPD_RDY		3	/* HRDY reste bas */
-#define EPD_NORUN	4	/* RUN_SYS envoye mais mode RUN non confirme */
-#define EPD_BUSY	5	/* moteur d'affichage toujours occupe */
 
 /* registres S5PC100 (decalages) */
 #define WTCON		0x00
 #define WTDAT		0x04
 #define WTCNT		0x08
-#define GPF0DAT		0x0e4
-#define GPF1DAT		0x104
-#define GPF2CON		0x120
-#define GPF2DAT		0x124
 #define APLL_CON	0x100
 #define MPLL_CON	0x104
 #define CLK_DIV0	0x300
 #define CLK_DIV1	0x304
 #define CLKGATE_D10	0x520
-
-/* commandes / registres Broadsheet (drivers/video/samsung/epd_define.h) */
-#define ECMD_RUN_SYS	0x02
-#define ECMD_RD_REG	0x10
-#define EREG_SYS_STAT	0x000a
-#define EREG_DSPE_BUSY	0x0338
 
 /* ---------- parametres (valeurs par defaut = E60) ---------- */
 static unsigned int mach_type = 1826;		/* SNE-60K / SMDKC100 */
@@ -190,6 +185,8 @@ static ulong rststat_phys = 0xE0108300;	/* RST_STAT (lecture seule) */
 /* preparation materielle */
 static ulong gpio_phys = 0xE0300000;
 static int epd_prep = 1;
+static int epd_run = 2;			/* RUN_SYS : 2 toujours, 1 si pas en RUN, 0 jamais */
+static int uart_unfifo = 1;		/* couper la FIFO UART0 avant le saut */
 static int quiesce = 7;			/* bit0 VIC, bit1 SDHCI, bit2 USB OTG */
 static int l2_off;
 /* charge utile de test */
@@ -254,6 +251,10 @@ module_param(gpio_phys, ulong, 0444);
 MODULE_PARM_DESC(gpio_phys, "base GPIO (0xE0300000) pour le bus EPD");
 module_param(epd_prep, int, 0644);
 MODULE_PARM_DESC(epd_prep, "1: remettre le Broadsheet en mode RUN avant le saut");
+module_param(epd_run, int, 0644);
+MODULE_PARM_DESC(epd_run, "RUN_SYS : 2 toujours, 1 seulement si SYS_STAT n'indique pas RUN, 0 jamais");
+module_param(uart_unfifo, int, 0644);
+MODULE_PARM_DESC(uart_unfifo, "1: couper la FIFO de l'UART (uart_phys, type 2) avant le saut");
 module_param(quiesce, int, 0644);
 MODULE_PARM_DESC(quiesce, "masque : 1 VIC, 2 SDHCI (attente+reset), 4 USB OTG");
 module_param(l2_off, int, 0644);
@@ -308,7 +309,7 @@ static char last_check[512];
 
 /* projections permanentes (faites au chargement) */
 static void __iomem *io_crumb, *io_led, *io_ledcon, *io_wdt, *io_sys;
-static void __iomem *io_gpio, *io_rststat;
+static void __iomem *io_gpio, *io_rststat, *io_uart;
 static void __iomem *io_vic[3], *io_sdhci[3], *io_otg;
 static const unsigned long vic_phys[3] = { 0xE4000000, 0xE4100000, 0xE4200000 };
 static const unsigned long sdhci_phys[3] = { 0xED800000, 0xED900000, 0xEDA00000 };
@@ -320,7 +321,6 @@ static int boot_crumb_valid, boot_rst_valid;
 
 /* resultats de la derniere preparation materielle */
 static u32 crumb_base = CRUMB_MAGIC;
-static u32 epd_stat_before, epd_stat_after;
 static u32 wdt_count_cfg, wdt_ticks_per_s, blink_ticks_cfg;
 
 extern char e60_tramp_start[], e60_tramp_hdr[], e60_tramp_end[];
@@ -443,132 +443,27 @@ static void wdt_compute(void)
 	blink_ticks_cfg = (unsigned long)(blink_ms > 0 ? blink_ms : 0) * tps / 1000;
 }
 
-static void wdt_arm(void)
+/* min_s : delai minimal en secondes, quel que soit wdt_timeout (0 = aucun) */
+static void wdt_arm(unsigned int min_s)
 {
-	u32 con;
+	u32 con, cnt;
 
 	if (!io_wdt)
 		return;
 	wdt_compute();
+	cnt = wdt_count_cfg;
+	if (cnt < min_s * wdt_ticks_per_s)
+		cnt = min(min_s * wdt_ticks_per_s, (u32)0xffff);
 	writel(0, io_wdt + WTCON);
-	writel(wdt_count_cfg, io_wdt + WTDAT);
-	writel(wdt_count_cfg, io_wdt + WTCNT);
+	writel(cnt, io_wdt + WTDAT);
+	writel(cnt, io_wdt + WTCNT);
 	/* prescaler 255, /128, enable ; reset seulement si wdt_rescue */
 	con = (255 << 8) | (3 << 3) | (1 << 5) | (wdt_rescue ? 1 : 0);
 	writel(con, io_wdt + WTCON);
 }
 
-/* ---------- bus Broadsheet (copie bornee de s3c_epd.c:1132-1244) ---------- */
-static int epd_wait_rdy(unsigned long us)
-{
-	while (us--) {
-		if (readl(io_gpio + GPF2DAT) & 0x80)
-			return 0;
-		udelay(1);
-	}
-	return -ETIMEDOUT;
-}
-
-static int epd_cmd(u16 cmd)
-{
-	writel(0x6f, io_gpio + GPF2DAT);
-	writel(0x6d, io_gpio + GPF2DAT);
-	writel(0x6c, io_gpio + GPF2DAT);
-	writel(0x68, io_gpio + GPF2DAT);
-	udelay(1);
-	if (epd_wait_rdy(200000)) {
-		writel(0x6e, io_gpio + GPF2DAT);
-		return -ETIMEDOUT;
-	}
-	writel((cmd >> 8) & 0xff, io_gpio + GPF1DAT);
-	writel(cmd & 0xff, io_gpio + GPF0DAT);
-	writel(0x6c, io_gpio + GPF2DAT);
-	writel(0x6e, io_gpio + GPF2DAT);
-	return 0;
-}
-
-static void epd_data(u16 d)
-{
-	writel(0x6e, io_gpio + GPF2DAT);
-	writel(0x6a, io_gpio + GPF2DAT);
-	udelay(1);
-	writel((d >> 8) & 0xff, io_gpio + GPF1DAT);
-	writel(d & 0xff, io_gpio + GPF0DAT);
-	writel(0x6e, io_gpio + GPF2DAT);
-}
-
-static u16 epd_rd(void)
-{
-	u16 lo, hi;
-
-	writel(0x6e, io_gpio + GPF2DAT);
-	writel(0x66, io_gpio + GPF2DAT);
-	udelay(1);
-	lo = readl(io_gpio + GPF0DAT) & 0xff;
-	hi = readl(io_gpio + GPF1DAT) & 0xff;
-	writel(0x6e, io_gpio + GPF2DAT);
-	return (hi << 8) | lo;
-}
-
-static int epd_read_reg(u16 ra, u16 *v)
-{
-	if (epd_cmd(ECMD_RD_REG))
-		return -ETIMEDOUT;
-	epd_data(ra);
-	*v = epd_rd();
-	return 0;
-}
-
-/* Le pilote du 2e noyau (epson_init, s3c_epd.c:1402-1421 et
- * flash_init_2nd_half, s3c_epd.c:1340-1363) suppose que le chargeur a
- * initialise le Broadsheet et l'a laisse en mode RUN ; il attend ensuite
- * des bits du moteur d'affichage SANS jamais ceder le processeur
- * (wait_for_bit, s3c_epd.c:1246).  Le 1er noyau, lui, met le Broadsheet
- * en WEAK_SLEEP 2 s apres chaque mise a jour (epd_pm_timer, s3c_epd.c:
- * 687-700 et 2857-2859).  On le remet donc en RUN, comme le fait le pilote
- * avant chaque mise a jour (pm_from_weak_sleep -> ECMD_RUN_SYS). */
-static int epd_prepare(void)
-{
-	u16 st = 0, busy = 0;
-	unsigned int i;
-
-	epd_stat_before = epd_stat_after = 0;
-	if (!io_gpio)
-		return EPD_NONE;
-	if (readl(io_gpio + GPF2CON) != 0x01111111)
-		return EPD_BADCFG;
-	if (epd_wait_rdy(200000))
-		return EPD_RDY;
-	/* diagnostic seulement : bits 11:10 = 01 RUN, 10 STANDBY, 11 SLEEP */
-	if (epd_read_reg(EREG_SYS_STAT, &st))
-		st = 0xdead;
-	epd_stat_before = st;
-	if (epd_wait_rdy(200000) || epd_cmd(ECMD_RUN_SYS))
-		return EPD_RDY;
-	/* bit 14 = gestion d'energie occupee, bits 11:10 = 01 (RUN) */
-	for (i = 0; i < 500; i++) {
-		if (epd_wait_rdy(10000) || epd_read_reg(EREG_SYS_STAT, &st))
-			return EPD_RDY;
-		if (!(st & (1 << 14)) && ((st >> 10) & 3) == 1)
-			break;
-		mdelay(1);
-	}
-	epd_stat_after = st;
-	if (i == 500)
-		return EPD_NORUN;
-	/* bit0 = declenchement en cours, bit3 = trame en cours */
-	for (i = 0; i < 2000; i++) {
-		if (epd_read_reg(EREG_DSPE_BUSY, &busy))
-			return EPD_RDY;
-		if (!(busy & 0x9))
-			break;
-		mdelay(1);
-	}
-	epd_stat_after = (busy << 16) | st;
-	if (i == 2000)
-		return EPD_BUSY;
-	return EPD_OK;
-}
+/* ---------- EPD et UART (code partage avec hosttest/) ---------- */
+#include "e60boot_hw.h"
 
 /* ---------- mise au repos des maitres DMA / interruptions ---------- */
 static u32 quiesce_hw(void)
@@ -840,7 +735,7 @@ static ssize_t cmdline_write(struct file *f, const char __user *buf,
 	}
 	memcpy(cmdline, tmp, len + 1);
 	mutex_unlock(&e60_lock);
-	return count;	/* v0.4 : TOUT ce qui a ete recu, '\n' compris */
+	return count;	/* depuis v0.4 : TOUT ce qui a ete recu, '\n' compris */
 }
 
 static const struct file_operations cmdline_fops = {
@@ -881,6 +776,27 @@ static int check_addrs(char *why, size_t len)
 	return 0;
 }
 
+static int wdt_cmdline_active(void)
+{
+	return io_wdt && wdt_rescue && wdt_cmdline;
+}
+
+static void build_final_cmdline(void)
+{
+	int m = wdt_kmargin;
+
+	if (m < 1)
+		m = 1;
+	if (m > 32)
+		m = 32;
+	if (wdt_cmdline_active())
+		snprintf(final_cmdline, sizeof(final_cmdline),
+			 "%s s3c2410_wdt.tmr_atboot=1 s3c2410_wdt.tmr_margin=%d",
+			 cmdline, m);
+	else
+		snprintf(final_cmdline, sizeof(final_cmdline), "%s", cmdline);
+}
+
 static int check_image(char *why, size_t len)
 {
 	u32 magic, zs, ze;
@@ -909,6 +825,14 @@ static int check_image(char *why, size_t len)
 		snprintf(why, len, "cmdline vide");
 		return -EINVAL;
 	}
+	/* le noyau tronque a COMMAND_LINE_SIZE : les options du watchdog,
+	 * ajoutees a la fin, seraient perdues en silence */
+	build_final_cmdline();
+	if (strlen(final_cmdline) >= COMMAND_LINE_SIZE) {
+		snprintf(why, len, "cmdline transmise trop longue (max %d)",
+			 COMMAND_LINE_SIZE - 1);
+		return -EINVAL;
+	}
 	if (check_addrs(why, len))
 		return -EINVAL;
 	if (!in_range(load_addr + kblob.size - 1, ram_base, ram_size)) {
@@ -930,27 +854,6 @@ static int check_image(char *why, size_t len)
 	}
 	snprintf(why, len, "OK");
 	return 0;
-}
-
-static int wdt_cmdline_active(void)
-{
-	return io_wdt && wdt_rescue && wdt_cmdline;
-}
-
-static void build_final_cmdline(void)
-{
-	int m = wdt_kmargin;
-
-	if (m < 1)
-		m = 1;
-	if (m > 32)
-		m = 32;
-	if (wdt_cmdline_active())
-		snprintf(final_cmdline, sizeof(final_cmdline),
-			 "%s s3c2410_wdt.tmr_atboot=1 s3c2410_wdt.tmr_margin=%d",
-			 cmdline, m);
-	else
-		snprintf(final_cmdline, sizeof(final_cmdline), "%s", cmdline);
 }
 
 /* ---------- preparation (liste + ATAG + trampoline) ---------- */
@@ -1228,22 +1131,32 @@ static void __attribute__((noreturn)) e60_final_jump(void)
 	local_irq_disable();
 	local_fiq_disable();
 	crumb_set(ST_IRQOFF);
+	/* filet de securite des maintenant : le .shutdown du pilote watchdog est
+	 * deja passe (crochet), plus rien ne l'arretera.  Au moins 20 s : EPD
+	 * (8 s) + repos (< 1 s) tiennent meme avec un petit wdt_timeout. */
+	wdt_arm(20);
+	crumb_set(ST_WDT0);
 
 	if (epd_prep && io_gpio) {
 		epd = epd_prepare();
 		crumb_base = CRUMB_MAGIC | (epd << 8);
-		crumb_set2((epd_stat_before << 16) | (epd_stat_after & 0xffff));
+		crumb_set2(epd_pack());
 	}
 	crumb_set(ST_EPD);
 	if (quiesce)
 		q = quiesce_hw();
 	crumb_set(ST_QUIESCED);
-	printk(KERN_EMERG "e60boot: EPD code %d (SYS_STAT %04x -> %08x), "
-	       "repos 0x%x, saut %s\n", epd, epd_stat_before, epd_stat_after,
+	printk(KERN_EMERG "e60boot: EPD code %d (SYS_STAT %04x -> %04x, HRDY %u us, "
+	       "total %u us), repos 0x%x, saut %s\n", epd, epd_stat_before,
+	       epd_stat_after, epd_hrdy_us, epd_us,
 	       q, prepared_test ? "TEST" : "noyau");
 
+	/* plus aucun printk apres ce point */
+	uart_fifo_off();
+	crumb_set(ST_UART);
+
 	led_set(0);
-	wdt_arm();
+	wdt_arm(0);			/* delai complet pour la suite */
 	crumb_set(ST_WDT);
 
 	/* base du temoin (code EPD) pour le trampoline et la charge */
@@ -1319,7 +1232,7 @@ static ssize_t go_write(struct file *f, const char __user *buf,
 			 test ? "[test] " : "", why, ret);
 		mutex_unlock(&e60_lock);
 		printk(KERN_INFO "e60boot: check: %s\n", last_check);
-		return ret ? ret : (ssize_t)count;	/* v0.4 : count recu */
+		return ret ? ret : (ssize_t)count;	/* depuis v0.4 : count recu */
 	}
 	if (!strcmp(tmp, GO_MAGIC))
 		test = 0;
@@ -1372,10 +1285,14 @@ static const char *stage_name(u32 v)
 	case ST_GO: return "go accepte (avant kernel_restart)";
 	case ST_RESTART: return "dans kernel_restart (notificateurs/device_shutdown)";
 	case ST_HOOK: return "crochet atteint (device_shutdown termine)";
-	case ST_IRQOFF: return "IRQ coupees, preparation EPD en cours";
+	case ST_IRQOFF: return "IRQ coupees, armement du watchdog";
+	case ST_WDT0: return "watchdog arme, lecture de l'etat EPD";
+	case ST_EPD_CMD: return "EPD : envoi de RUN_SYS";
+	case ST_EPD_WAIT: return "EPD : attente apres RUN_SYS";
 	case ST_EPD: return "EPD prepare, mise au repos en cours";
-	case ST_QUIESCED: return "repos fait, armement watchdog";
-	case ST_WDT: return "watchdog arme";
+	case ST_QUIESCED: return "repos fait, FIFO UART a couper";
+	case ST_UART: return "FIFO UART coupee, recharge du watchdog";
+	case ST_WDT: return "watchdog recharge";
 	case ST_TRAMP: return "appel du trampoline (MMU active)";
 	case 0x40: return "trampoline : entree (MMU active)";
 	case 0x50: return "trampoline : MMU/caches coupes";
@@ -1390,13 +1307,62 @@ static const char *stage_name(u32 v)
 	return "etape inconnue";
 }
 
+static const char *epd_name(unsigned int code)
+{
+	static const char * const n[16] = {
+		"non faite",
+		"OK, RUN confirme",
+		"GPF2CON inattendu, rien touche",
+		"ancien code v0.4 : HRDY, point inconnu",
+		"RUN non confirme",
+		"moteur d'affichage toujours occupe",
+		"bus en plein cycle ou RST# bas, rien touche",
+		"HRDY bas au repos, avant RUN_SYS",
+		"HRDY bas en plein cycle, avant RUN_SYS",
+		"HRDY bas juste avant RUN_SYS, non envoye",
+		"HRDY bas pendant le cycle RUN_SYS",
+		"HRDY ne remonte pas apres RUN_SYS",
+		"HRDY bas en plein cycle, apres RUN_SYS",
+		"HRDY perdu pendant l'attente du moteur",
+		"gestion d'energie occupee, RUN_SYS non envoye",
+		"OK, deja en RUN, RUN_SYS non envoye",
+	};
+	return n[code & 15];
+}
+
+static const char *epd_mode(unsigned int m)
+{
+	static const char * const n[4] = { "non init.", "RUN", "STANDBY", "SLEEP" };
+
+	return n[m & 3];
+}
+
 static void show_crumb(struct seq_file *m, const char *what, u32 c0, u32 c1)
 {
-	seq_printf(m, "%s crumb0=%08x crumb1=%08x : %s", what, c0, c1, stage_name(c0));
-	if ((c0 & 0xffff0000) == CRUMB_MAGIC && (c0 & 0xf00))
-		seq_printf(m, " [EPD code %u, SYS_STAT %04x -> %04x]",
-			   (c0 >> 8) & 0xf, c1 >> 16, c1 & 0xffff);
-	seq_printf(m, "\n");
+	unsigned int code = (c0 >> 8) & 0xf;
+
+	seq_printf(m, "%s crumb0=%08x crumb1=%08x : %s\n", what, c0, c1, stage_name(c0));
+	if ((c0 & 0xffff0000) != CRUMB_MAGIC || !code)
+		return;
+	seq_printf(m, "  EPD code %u : %s\n", code, epd_name(code));
+	if (code == EPD_V04_RDY) {	/* ancien format : avant | apres */
+		seq_printf(m, "  format v0.4 : SYS_STAT %04x -> %04x\n",
+			   c1 >> 16, c1 & 0xffff);
+		return;
+	}
+	if (c1 >> 16)
+		seq_printf(m, "  SYS_STAT avant %04x (%s%s)", c1 >> 16,
+			   epd_mode(c1 >> 26), c1 & (1 << 30) ? ", occupe" : "");
+	else
+		seq_printf(m, "  SYS_STAT avant non lu");
+	if (c1 & 0x1000)
+		seq_printf(m, ", apres %s%s", epd_mode(c1 >> 13),
+			   c1 & 0x8000 ? ", occupe" : "");
+	else
+		seq_printf(m, ", apres non relu");
+	seq_printf(m, ", attente HRDY %u ms%s\n", c1 & 0xfff,
+		   code >= EPD_RDY_IN && code <= EPD_RDY_DSPE ?
+		   " (delai depasse)" : " (la plus longue)");
 }
 
 static int crumb_show(struct seq_file *m, void *v)
@@ -1508,9 +1474,14 @@ static int status_show(struct seq_file *m, void *v)
 			   led_usable() ? "" : " BROCHE PAS EN SORTIE : LED desactivee",
 			   blink_ticks_cfg);
 	if (io_gpio)
-		seq_printf(m, "EPD : GPF2CON %08x (attendu 01111111) GPF2DAT %02x (HRDY=%u), epd_prep %d\n",
+		seq_printf(m, "EPD : GPF2CON %08x (attendu 01111111) GPF2DAT %02x (HRDY=%u), epd_prep %d epd_run %d\n",
 			   readl(io_gpio + GPF2CON), readl(io_gpio + GPF2DAT) & 0xff,
-			   (readl(io_gpio + GPF2DAT) >> 7) & 1, epd_prep);
+			   (readl(io_gpio + GPF2DAT) >> 7) & 1, epd_prep, epd_run);
+	if (io_uart)
+		seq_printf(m, "UART : UFCON %08x (FIFO %s), coupure avant le saut : %s\n",
+			   readl(io_uart + UFCON),
+			   readl(io_uart + UFCON) & 1 ? "active" : "coupee",
+			   uart_unfifo ? "oui" : "NON");
 	seq_printf(m, "quiesce 0x%x  l2_off %d  test_end %d test_blinks %d\n",
 		   quiesce, l2_off, test_end, test_blinks);
 	if (boot_crumb_valid)
@@ -1548,7 +1519,7 @@ static void unmap_all(void)
 
 	unmap_reg(io_crumb); unmap_reg(io_led); unmap_reg(io_ledcon);
 	unmap_reg(io_wdt); unmap_reg(io_sys); unmap_reg(io_gpio);
-	unmap_reg(io_rststat); unmap_reg(io_otg);
+	unmap_reg(io_rststat); unmap_reg(io_otg); unmap_reg(io_uart);
 	for (i = 0; i < 3; i++) {
 		unmap_reg(io_vic[i]);
 		unmap_reg(io_sdhci[i]);
@@ -1565,6 +1536,8 @@ static void map_all(void)
 	io_wdt = map_reg(wdt_phys);
 	io_sys = map_reg(sys_phys);
 	io_rststat = map_reg(rststat_phys);
+	if (uart_type == 2)		/* UART Samsung seulement */
+		io_uart = map_reg(uart_phys);
 	if (epd_prep >= 0)
 		io_gpio = map_reg(gpio_phys);
 	if (sys_phys) {		/* blocs propres au S5PC100 */
