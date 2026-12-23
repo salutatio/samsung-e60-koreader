@@ -13,7 +13,7 @@ script run at startup.
 >
 > **Tested on one e-reader only**, at your own risk. Project made with the help of an AI, for the code and the documentation.
 >
-> **To install without compiling**: [V1.5 release package](https://github.com/salutatio/samsung-e60-koreader/releases/tag/V1.5).
+> **To install without compiling**: [download the V1.5 package](https://github.com/salutatio/samsung-e60-koreader/raw/telechargement/e60-koreader-v1.5.zip) (zip, 0.6 MB; [checksums and sources](https://github.com/salutatio/samsung-e60-koreader/tree/telechargement)).
 
 > **Version V1.5**: **direct display** from the Mac. One command sends an image, a PDF or a text file to the
 > e-reader over SSH, and the buttons turn the pages ([docs/en/affichage.md](docs/en/affichage.md)). Optional. The other
@@ -138,7 +138,7 @@ tests/affiche/       tests of the direct display under the same kernel, with the
 tests/envoyer_mac/   tests of the Mac command (fake macOS tools)
 ```
 
-No binary is in the repository (a compiled package is attached to the [V1.5 release](https://github.com/salutatio/samsung-e60-koreader/releases/tag/V1.5)): `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes`,
+No binary is in the repository (a compiled package is in the [`telechargement`](https://github.com/salutatio/samsung-e60-koreader/tree/telechargement) branch): `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes`,
 `affiche_e60` and `dropbear` can be rebuilt with their `build.sh` (expected checksums in
 [docs/en/koreader.md](docs/en/koreader.md#binary-checksums), [docs/en/menu.md](docs/en/menu.md),
 [docs/en/notes.md](docs/en/notes.md#installation), [docs/en/affichage.md](docs/en/affichage.md#installation) and
