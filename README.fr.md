@@ -7,6 +7,14 @@ Samsung E60 (modèle SNE-60K, 2010), **sans soudure, sans ouvrir l'appareil et s
 de firmware** : tout passe par la mémoire interne accessible en USB et par un script
 lancé au démarrage.
 
+> **Condition indispensable** : ce projet ne flashe rien, mais le firmware doit **déjà** être le 1002.0 avec la
+> modification communautaire « bohwaz », qui exécute les scripts de `/home/Custom`
+> ([docs/telnet.md](docs/telnet.md)). Sans elle, rien ne se lance. Elle n'est pas fournie ici.
+>
+> **Essayé sur une seule liseuse**, à vos risques. Projet réalisé avec l'aide d'une IA, pour le code et la documentation.
+>
+> **Pour installer sans compiler** : [paquet de la version V1.5](https://github.com/salutatio/samsung-e60-koreader/releases/tag/V1.5).
+
 > **Version V1.5** : **affichage direct** depuis le Mac. Une commande envoie une image, un PDF ou un texte à la
 > liseuse par SSH, et les boutons tournent les pages ([docs/affichage.md](docs/affichage.md)). Facultatif. Les autres
 > programmes sont ceux de la V1.4.
@@ -126,7 +134,7 @@ tests/affiche/       essais de l'affichage direct sous le même noyau, avec le v
 tests/envoyer_mac/   essais de la commande du Mac (faux outils macOS)
 ```
 
-Aucun binaire n'est fourni : `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes`,
+Aucun binaire n'est dans le dépôt (un paquet compilé est joint à la [version V1.5](https://github.com/salutatio/samsung-e60-koreader/releases/tag/V1.5)) : `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes`,
 `affiche_e60` et `dropbear` se reconstruisent avec leur `build.sh` (empreintes attendues dans
 [docs/koreader.md](docs/koreader.md#empreintes-des-binaires), [docs/menu.md](docs/menu.md),
 [docs/notes.md](docs/notes.md#installation), [docs/affichage.md](docs/affichage.md#installation) et
