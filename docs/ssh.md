@@ -294,7 +294,8 @@ Telnet reste alors ouvert, sans mot de passe, jusqu'au redémarrage suivant.
   suffit à relancer telnet.
 - Noyau de 2009 : à réserver à un réseau domestique, **jamais** exposé à Internet.
 - Pas de SFTP, ni de redirection de ports.
-- KOReader et Notes coupent le Wi-Fi, donc SSH ; le réactiver ensuite dans l'interface Samsung.
+- KOReader et Notes coupent le Wi-Fi, donc SSH ; le réactiver ensuite dans l'interface Samsung. L'affichage direct
+  le garde, mais le coupe quand on le quitte ([affichage.md](affichage.md#pourquoi-quitter-coupe-le-wi-fi-et-ssh)).
 
 ## État des essais
 
@@ -309,6 +310,7 @@ Telnet reste alors ouvert, sans mot de passe, jusqu'au redémarrage suivant.
 | Console interactive, sans ligne root dans `/etc/passwd` | ✅ |
 | Clés conservées au redémarrage | ✅ |
 | `permarun.sh` sans telnet, après redémarrage : port 22 ouvert, port 23 fermé | ✅ |
+| Menu à trois choix affiché avec ce même `permarun.sh` | ✅ |
 | `TELNET_ON` : telnet revient une fois, fichier effacé | ✅ au second essai ; le premier n'était pas concluant (nombre de redémarrages incertain) |
 | Fermeture automatique du port, durée réduite à 5 min (`demarrer 5`) | ✅ liseuse joignable, ports 22 et 23 fermés |
 | Même fermeture après les 60 min habituelles | non attendue ; seule la durée change |

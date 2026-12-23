@@ -1,0 +1,2 @@
+#!/bin/sh
+[ "$*" = "-n hw.ncpu" ] && echo ${SIM_COEURS:-6}

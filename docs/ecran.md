@@ -13,6 +13,55 @@
   → `NIBBLE_SWAP = false` dans `framebuffer_s3cepd.lua` (option de secours :
   `KO_E60_NIBBLE_SWAP=1`).
 
+## Gris : 16 niveaux acceptés, 8 montrés
+
+Le framebuffer a 4 bits par pixel, donc 16 valeurs. **L'appareil n'en montre que 8** : deux valeurs voisines donnent le
+même gris (0 et 1, 2 et 3… 14 et 15).
+
+<p><img src="photos/affichage_mire.jpg" alt="Mire de lecture affichée sur la liseuse : 16 cases numérotées, visibles par paires de même gris" width="380"></p>
+
+*Page 4 du [carnet fictif](demo/carnet_fictif.pdf), envoyée par la version 2 de la commande du Mac. Photo de la liseuse,
+redressée et recadrée.*
+
+| Valeurs | 0, 1 | 2, 3 | 4, 5 | 6, 7 | 8, 9 | 10, 11 | 12, 13 | 14, 15 |
+|---|---|---|---|---|---|---|---|---|
+| Clarté sur la photo, en % du blanc de la page | 35 | 44 | 55 | 71,5 | 73 | 87 | 89,5 | 101 |
+
+- **Mesuré sur une seule photo**, à la lumière du jour : ordres de grandeur, pas un étalonnage. L'éclairage n'est pas
+  uniforme, d'où le 101 %.
+- Deux couples sont presque confondus (6-7 et 8-9, 10-11 et 12-13) : il reste environ **6 gris bien distincts**.
+- Le noir n'est pas noir : environ un tiers de la clarté du blanc, sur cette photo.
+- **Lu dans le pilote** (`s3c_epd.c`) : `nWFGrayLevel = 8`, avec le commentaire « 8 for WD Waveform, 16 for WE
+  Waveform ». L'onde est la suite d'impulsions qui déplace l'encre. Au démarrage, le pilote choisit l'onde WD, à 8 gris ;
+  aucun appel activant l'onde WE n'a été trouvé dans ce fichier, et rien ne dit qu'elle soit présente sur cette liseuse.
+- En pratique : convertir les images vers ces 8 gris, avec un tramage pour les photos. Les fichiers gardent 16 valeurs.
+
+### Avec la commande du Mac, version 3
+
+L'écran garde ses 8 gris. La commande ([affichage.md](affichage.md#gris-et-lisibilité)) obtient les teintes intermédiaires
+avec un fin quadrillage de deux gris. La même page, envoyée par la version 3 :
+
+<p><img src="photos/affichage_mire_v3.jpg" alt="La même mire envoyée par la version 3 : 16 cases de plus en plus claires" width="380"></p>
+
+| Niveau demandé | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Clarté, en % du blanc | 45,7 | 48,9 | 52,1 | 54,7 | 59,8 | 61,8 | 65,7 | 69,6 |
+| **Niveau demandé** | **8** | **9** | **10** | **11** | **12** | **13** | **14** | **15** |
+| Clarté, en % du blanc | 74,1 | 75,5 | 78,8 | 83,3 | 88,5 | 90,6 | 97,1 | 101,1 |
+
+- **Avant** : 16 cases visibles par 8 paires, dont deux couples de paires presque confondus. **Après** : clarté toujours
+  croissante, de 0 à 15.
+- Mesuré sur **une seule photo**. L'éclairage n'est pas celui de la première : **ne pas comparer les pourcentages** des
+  deux tableaux, seulement l'ordre des cases.
+- Restent visibles : le quadrillage, de près, et de fines stries verticales dans le dégradé continu, de cause non établie. Ces stries
+  étaient déjà là avec la version 2.
+
+> **Ne jamais essayer de changer l'onde.** Ces ioctls du pilote **écrivent dans la mémoire flash du contrôleur
+> d'écran** : `FBIO_EPD_SPI_WRITE_INSTRUCTION` (`0x40044032`), `FBIO_EPD_SPI_WRITE_WAVEFORM` (`0x40044033`) et
+> `FBIO_EPD_SPI_WRITE_WAVEFORM_WE` (`0x40044034`). Une écriture ratée ou inadaptée pourrait rendre l'écran
+> **définitivement inutilisable** : le redémarrage n'y changerait rien, et aucune sauvegarde de cette mémoire n'existe
+> ici. Aucun programme de ce dépôt ne les appelle.
+
 ## Rafraîchissement : ioctls
 
 L'écran ne se met à jour que sur demande. Deux ioctls ont été repérés (strace de MainApp),
@@ -70,8 +119,8 @@ Relevées par `notes_e60` dans `E60/notes.log`, en min / moy / max :
 
 ## Outils de test
 
-- `src/epdtest` : `epdtest info` (lecture seule), `epdtest mire` (16 bandes de gris +
-  rafraîchissement eFULL), `epdtest rafraichir`. C sans libc, appels système directs.
+- `src/epdtest` : `epdtest info` (lecture seule), `epdtest mire` (16 bandes, une par valeur,
+  vues par paires, + rafraîchissement eFULL), `epdtest rafraichir`. C sans libc, appels système directs.
 - `koreader-port/E60/test_e60.lua` : test LuaJIT pur (diagonale, bloc noir, 16 barres),
   paramètres `type`, `erase_flag`, `full|zone`.
 

@@ -30,8 +30,8 @@ La barre du haut se touche au stylet :
 | Quitter | enregistre et revient à l'interface Samsung |
 
 Boutons : **Prev / Next** = page précédente / suivante, **Menu** = redessiner, **Retour** = quitter.
-Le bout gomme du stylet est aussi pris en charge par le programme, mais pas encore confirmé sur
-l'appareil (voir [Résultats](#résultats-sur-la-liseuse-22-décembre-2026)).
+Le bout gomme du stylet efface aussi (confirmé sur l'appareil, voir
+[Résultats](#résultats-sur-la-liseuse-22-et-23-décembre-2026)).
 
 Enregistrement automatique après 2 s sans modification, toutes les 10 s environ si l'on écrit sans
 s'arrêter, au changement de page et en quittant.
@@ -69,7 +69,7 @@ Dossier `Notes_E60/` du disque USB (`/home/Notes_E60` sur la liseuse), créé au
 
 - `page-NNNN.traits` : l'original, en texte. Chaque trait garde sa taille, ses points, la pression
   et le temps. Il peut être rendu à toute échelle.
-- `page-NNNN.png` : image de la page, 600x744 pixels, 16 niveaux de gris.
+- `page-NNNN.png` : image de la page, 600x744 pixels, 16 niveaux de gris dans le fichier.
 - `page-NNNN.traits.abime` : copie gardée si un fichier incomplet a été trouvé à l'ouverture.
 
 ```
@@ -172,7 +172,7 @@ Une seule mesure, sur **une page de 78 caractères** d'une seule écriture :
   l'image de la page reste dans le Word et le PDF.
 - Piste envisagée, non faite : lire ligne par ligne et comparer plusieurs lectures.
 
-## Résultats sur la liseuse (22 décembre 2026)
+## Résultats sur la liseuse (22 et 23 décembre 2026)
 
 | Essai | Résultat |
 |---|---|
@@ -185,8 +185,8 @@ Une seule mesure, sur **une page de 78 caractères** d'une seule écriture :
 | Mac, conversion : txt, docx et pdf produits et contrôlés | ✅ |
 | Mac, second lancement sans changement : aucune reconversion | ✅ |
 | Mac, second essai, trois pages | ✅ aucun échec |
-| Bout gomme du stylet | pas confirmé explicitement |
-| Écriture très rapide sans trous | pas confirmé explicitement |
+| Bout gomme du stylet | ✅ annoncé par l'utilisateur le 23 décembre 2026 |
+| Écriture très rapide : traits continus, sans trous | ✅ annoncé par l'utilisateur le 23 décembre 2026 |
 
 ## Limites
 

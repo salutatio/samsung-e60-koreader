@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Simulateur d'osascript : exécute le vrai moteur avec de FAUX objets macOS, dessinés par Pillow et poppler (dessin.py).
+// Il éprouve l'enchaînement et la géométrie, PAS le fait que macOS accepte ces appels. E60_PANNE casse une brique.
+const fs = require('fs'), vm = require('vm'), path = require('path'), { execFileSync } = require('child_process');
+const [, , o1, o2, script, ...args] = process.argv;
+if (o1 !== '-l' || o2 !== 'JavaScript') process.exit(9);
+if (process.env.E60_TRACE_MOTEUR) fs.appendFileSync(process.env.E60_TRACE_MOTEUR, path.dirname(script) + '\n');
+process.on('SIGINT', () => {});   // une tâche de fond de zsh ignore Ctrl-C ; node, lui, rétablirait l'arrêt
+if (process.env.SIM_LENT && args.some(a => a.startsWith('part='))) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000 * process.env.SIM_LENT);
+const panne = m => (process.env.E60_PANNE || '').split(',').includes(m);
+const py = (o, entree) => execFileSync('python3', [path.join(__dirname, 'dessin.py'), JSON.stringify(o)], { input: entree, maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] });
+const strict = (nom, o) => new Proxy(o, { get(c, k) { if (k in c || typeof k === 'symbol') return c[k]; throw new TypeError(nom + '.' + String(k) + ' : inconnu du simulateur'); } });
+const nil = { isNil: () => true }, non = { isNil: () => false };
+let att = null, larg = {};
+const mesurer = (s, t) => { if (!larg[t]) larg[t] = JSON.parse(py({ op: 'largeurs', taille: t })); return Array.from(s).reduce((x, c) => x + (larg[t][c] || t), 0); };
+const S = s => typeof s === 'string' ? { v: s, ...non, sizeWithAttributes: a => ({ width: mesurer(s, a.d.NSFont.taille), height: 1 }),
+  drawAtPointWithAttributes: (p, a) => { if (!a.d.NSColor) throw new Error('couleur'); ctx.rep.ops.push({ t: 'texte', c: a.d.NSColor.ton || 0, s, x: p.x, y: p.y, taille: a.d.NSFont.taille }); } } : { v: s, ...non };
+const brut = x => x && x.v !== undefined ? x.v : x;
+const D = b => strict('NSData', { b, ...non, length: String(b.length), base64EncodedStringWithOptions: () => S(b.toString('base64')),
+  writeToFileAtomically: p => { try { fs.writeFileSync(brut(p), b); return true; } catch (e) { return false; } } });
+const dico = () => strict('NSMutableDictionary', { d: {}, ...non, setObjectForKey(o, k) { this.d[brut(k)] = brut(o); } });
+let ctx = null, coul = null, mat = null;
+const extrait = (rep, fmt) => D(py({ op: 'surface', fmt, W: rep.W, H: rep.H, n: rep.n, ops: rep.ops }));
+const surface = (W, H, n) => { const r = strict('NSBitmapImageRep', { W, H, n, ops: [], ...non, bitmapImageRepByRetaggingWithColorSpace: () => r,
+  get TIFFRepresentation() { return panne('tiff') ? nil : extrait(r, 'tiff'); }, representationUsingTypeProperties: t => t !== 1 || panne('bmp') ? nil : extrait(r, 'bmp') }); return r; };
+const image = (src, mode, max) => { let i; try { i = JSON.parse(py({ op: 'info', src, mode, max })); } catch (e) { return nil; }
+  return strict('ImageRep', { src, mode, max, page: 0, larg: 0, ...non, pixelsWide: String(i[0]), pixelsHigh: String(i[1]),
+    representationUsingTypeProperties: t => D(py({ op: 'jpeg', src, t })) }); };
+const rect = (x, y, l, h) => { if (![x, y, l, h].every(Number.isFinite)) throw new Error('rectangle'); return { origin: { x, y }, size: { width: l, height: h } }; };
+const poserImage = im => strict('NSImage', { ...im, ...non, addRepresentation(r) { this.r = r; }, drawInRectFromRectOperationFraction(d, s, op, f) {
+  if (op !== 2 || f !== 1 || s.size.width) throw new Error('arguments'); const r = this.r;
+  ctx.rep.ops.push({ t: 'image', src: r.src, mode: r.mode, max: r.max, page: r.page, e: r.larg ? d.size.width / r.larg : 1, x: d.origin.x, y: d.origin.y, l: d.size.width, h: d.size.height }); } });
+const pdf = f => { let i; try { i = JSON.parse(py({ op: 'pdf', src: f })); } catch (e) { return nil; }
+  return strict('PDFDocument', { ...non, isLocked: i.verrou, pageCount: String(i.pages.length), pageAtIndex: n => strict('PDFPage', { ...non, rotation: String(i.pages[n][2]),
+    boundsForBox: b => { if (b !== 1 && b !== 3) throw new Error('boite'); if (b === 3) { if (panne('trimbox')) throw new Error('trimbox'); return rect(...i.pages[n][5]); } return rect(i.pages[n][3], i.pages[n][4], i.pages[n][0], i.pages[n][1]); },
+    drawWithBoxToContext(b, c) { if (panne('trace') || !c.rep) return; const r = i.pages[n][2] % 180, l = i.pages[n][r ? 1 : 0], h = i.pages[n][r ? 0 : 1];
+      ctx.rep.ops.push({ t: 'image', src: f, mode: 'pdf', page: n + 1, e: mat.e, x: mat.x, y: mat.y, l: l * mat.e, h: h * mat.e }); },
+    thumbnailOfSizeForBox: (s, b) => panne('vignette') ? nil : poserImage({ r: { src: f, mode: 'pdf', page: n + 1, max: 0, larg: i.pages[n][i.pages[n][2] % 180 ? 1 : 0] } }) }) }); };
+let nt = 0;
+const temp = b => { const p = path.join(path.dirname(script), 'sim' + process.pid + '_' + nt++); fs.writeFileSync(p, b); return p; };
+const F = (o = {}) => strict('fonction', o);
+const $ = strict('$', Object.assign(x => { if (typeof x !== 'string') throw new Error('$() : seulement des chaînes'); return S(x); }, {
+  NSData: F({ dataWithContentsOfFile: p => { try { return D(fs.readFileSync(p)); } catch (e) { return nil; } }, alloc: { initWithBase64EncodedStringOptions: s => D(Buffer.from(brut(s), 'base64')) } }),
+  NSURL: F({ fileURLWithPath: p => ({ p }) }), NSDictionary: F({ dictionary: {} }), NSMutableDictionary: F({ alloc: { get init() { return dico(); } } }),
+  NSNumber: F({ numberWithBool: v => S(v ? 1 : 0), numberWithInt: v => S(v) }), NSMakeRect: rect, NSMakeSize: (width, height) => ({ width, height }), NSMakePoint: (x, y) => ({ x, y }),
+  NSColor: F({ colorWithSRGBRedGreenBlueAlpha: (r, g, b, a) => ({ ton: Math.round(r * 255), get setFill() { coul = Math.round(r * 255); } }), blackColor: { v: 'noir' } }),
+  NSColorSpace: F({ sRGBColorSpace: 1, genericGamma22GrayColorSpace: 2 }), NSBezierPath: F({ fillRect: r => ctx.rep.ops.push({ t: 'pave', c: coul, x: r.origin.x, y: r.origin.y, l: r.size.width, h: r.size.height }) }),
+  NSFont: F({ fontWithNameSize: (n, taille) => panne('georgia') ? nil : { taille, ...non }, systemFontOfSize: taille => ({ taille, ...non }) }),
+  NSBitmapImageRep: F({ alloc: { initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel: (p, W, H, b, n, a, pl, cs) => {
+    if (p !== null || b !== 8 || a !== (n === 4) || !/^NSDevice(RGB|White)ColorSpace$/.test(cs)) throw new Error('surface'); return surface(W, H, n); }, initWithCGImage: c => c },
+    imageRepWithContentsOfFile: p => panne('appkit') ? nil : image(p, 'brut', 0), imageRepWithData: d => image(temp(d.b), 'brut', 0) }),
+  NSGraphicsContext: F({ graphicsContextWithBitmapImageRep: rep => panne('gris') && rep.n === 1 || panne('dessin') ? nil : strict('NSGraphicsContext', { ...non, rep, CGContext: { rep }, imageInterpolation: 0, flushGraphics: null }), setCurrentContext: c => { ctx = c; mat = null; } }),
+  NSImage: F({ alloc: { initWithSize: () => poserImage({ r: null }) } }),
+  NSAffineTransform: F({ get transform() { const m = { x: 0, y: 0, e: 1 }; return strict('NSAffineTransform', { translateXByYBy(x, y) { m.x += x; m.y += y; }, scaleBy(e) { m.e *= e; }, get concat() { mat = m; } }); } }),
+  CGImageSourceCreateWithURL: u => u, CGImageSourceCreateThumbnailAtIndex: (u, i, o) => panne('imageio') || o.d.kCGImageSourceCreateThumbnailWithTransform !== 1 ? nil : image(u.p, 'exif', o.d.kCGImageSourceThumbnailMaxPixelSize),
+  CIImage: F({ imageWithContentsOfURLOptions: (u, o) => ({ p: u.p, o }) }), NSCIImageRep: F({ imageRepWithCIImage: c => panne('coreimage') ? nil : image(c.p, 'exif', 0) }),
+  PDFDocument: F({ alloc: { initWithURL: u => pdf(u.p), initWithData: d => pdf(temp(d.b)) } })
+}));
+const c = vm.createContext({ $, ObjC: { import() {}, unwrap: brut }, console: { log: s => fs.writeSync(2, s + '\n') } });
+try {
+  if (panne('parts') && args.some(a => /^part=[1-9]/.test(a))) process.exit(134);
+  if (panne('js')) throw new Error("Can't get object.");
+  vm.runInContext(fs.readFileSync(script, 'utf8'), c); c.argv = args;
+  const r = vm.runInContext('run(argv)', c); if (r !== undefined) console.log(String(r));
+} catch (e) { fs.writeSync(2, script + ': execution error: Error: ' + e + ' (-2700)\n'); process.exit(1); }

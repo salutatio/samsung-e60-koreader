@@ -166,7 +166,7 @@ tsp2ev_notes --fifo /tmp/e60_tsp.fifo --gomme --periode 5
 ```
 
 Status: the eraser is verified by the unit test and the simulated chain `tsp2ev_notes` → `notes_e60`.
-On the device, writing goes through this program and works, but erasing with the eraser
-end is **not yet explicitly confirmed**. KOReader keeps `tsp2ev`, which ignores the eraser.
+On the device, writing goes through this program and works; erasing with the eraser
+end is **confirmed** (December 23, 2026, reported by the user). KOReader keeps `tsp2ev`, which ignores the eraser.
 
 Build: `sh src/tsp2ev_notes/build.sh`, expected md5 `adffa0c999b34b6fabb00f63e3451ca1`.

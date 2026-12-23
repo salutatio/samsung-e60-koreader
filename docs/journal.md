@@ -2,7 +2,7 @@
 
 *English version: [en/journal.md](en/journal.md)* (summary)
 
-Étapes du projet, du 21 au 23 décembre 2026 (V0, V1, V1.1, V1.2, V1.3 puis V1.4). Les sections « Résultats détaillés » sont
+Étapes du projet, du 21 au 23 décembre 2026 (V0, V1, V1.1, V1.2, V1.3, V1.4 puis V1.5). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 
 ## Vue d'ensemble
@@ -43,6 +43,14 @@ reprises du journal de test tenu pendant les essais.
 | S3 | menu et SSH au démarrage, sans telnet | ✅ (menu non noté explicitement) |
 | S4 | secours `TELNET_ON` | ✅ |
 | S5 | fermeture automatique du port SSH | ✅ (durée réduite à 5 min) |
+| A1 | affichage direct, côté liseuse, en machine virtuelle | ✅ (198 sur 198) |
+| A2 | affichage direct installé sur la liseuse : écran d'attente, retour, stylet | ✅ |
+| A3 | commande du Mac : diagnostic, images, PDF | ✅ (version 3 : 30 sur 30) |
+| A4 | envoi réel du Mac à la liseuse, boutons, écran blanc initial | ✅ |
+| Gris | mire photographiée | 8 niveaux montrés sur 16 acceptés |
+
+Les réserves de N2 (Prev) et de S3 (menu) ont été levées le 23 décembre, voir
+[Confirmations](#confirmations-tardives-2312).
 
 ## Résultats détaillés
 
@@ -54,6 +62,7 @@ s3c_epd, 600x800, 4 bpp, line_length 300, smem_len 240000, visual 0, grayscale 0
 - mmap /dev/fb0 OK, ioctl FBIO_EPD_LD_UPD_ONE_GO (0x4004405a) retour 0.
 - struct epd_control_data de 24 octets confirmée (x=0,y=0,dfmt=2,w=600,h=800,erase=1,async=0,type=eFULL).
 - 16 bandes visibles : **sombre en haut (octet 0x00), clair en bas (0xFF)**.
+  *(Note du 23/12 : la mire photographiée depuis montre 8 gris, par paires ; voir [ecran.md](ecran.md#gris--16-niveaux-acceptés-8-montrés).)*
 - => **0 = noir, 15 = blanc** (pas d'inversion à faire pour un framebuffer « 0 = noir »).
 - Pas de redémarrage, pas d'erreur.
 
@@ -146,6 +155,7 @@ Détails : [notes.md](notes.md).
 - N3, premier essai (macOS 27.2) : diagnostic 20/20 ; txt, docx et pdf produits et contrôlés ; second lancement sans reconversion. Une page de 78 caractères : 7,7 % d'erreurs avec le rendu haute définition (réglage D), 14,1 % avec le PNG agrandi. Une ligne fausse annoncée avec une confiance de 1.00.
 - N3, second essai : trois pages converties sans échec. Un mot ajouté en bas d'une page a changé la lecture des cinq premières lignes, pourtant identiques au pixel près, dont une nettement moins bien lue.
 - NON confirmé explicitement : bout gomme du stylet, écriture très rapide sans trous, choix Prev du nouveau menu.
+  *(Note du 23/12 : les trois sont confirmés depuis, voir [Confirmations](#confirmations-tardives-2312).)*
 - Sur PC, depuis ce dépôt : binaires reconstruits à l'identique ; menu 38 cas, Notes 14 cas, lanceur 12 cas, convertisseur 35 essais (faux outils macOS), aucun échec.
 
 ### S1 à S5 – SSH par clé à la place de telnet (V1.4, 22 et 23/12)
@@ -156,6 +166,7 @@ Détails : [ssh.md](ssh.md).
 - S2 : `/etc/passwd` n'a pas de ligne root ; d'après son code, le Dropbear d'origine refuse alors la console interactive. Compte fixé dans Dropbear (`e60.patch`) : console interactive OK sur la liseuse. VALIDÉ.
 - S2 : client sans clé refusé (`Permission denied (publickey)`), constaté quand la clé n'était plus dans l'agent du Mac.
 - S3 : `permarun.sh` (`da896485dd8f4e28f2e022b320857262`) installé par SSH ; après un redémarrage complet, port 22 ouvert, port 23 fermé, clés conservées. VALIDÉ. Affichage du menu non noté explicitement.
+  *(Note du 23/12 : confirmé depuis, voir [Confirmations](#confirmations-tardives-2312).)*
 - S4 : premier essai de `TELNET_ON` non concluant (fichier effacé, port 23 fermé, un ou deux redémarrages). Second essai, un seul redémarrage : telnet v4 lancé, port 23 ouvert, fichier effacé. VALIDÉ. Telnet de nouveau absent au redémarrage suivant.
 - S5 : SSH rouvert pour 5 min (`demarrer 5`) ; ensuite, liseuse joignable (ping), ports 22 et 23 fermés. VALIDÉ. Les 60 min entières n'ont pas été attendues.
 - Réglages Samsung relevés : « Wi-Fi auto minut Off » (30 minutes, désactivé depuis), « Mise hors tens. auto » (désactivée), « Program. veille » (30 minutes, non désactivable). Ils peuvent rendre SSH injoignable avant la fin des 60 min ; effet non mesuré.
@@ -168,3 +179,28 @@ Détails : [usb.md](usb.md).
 - Deux séries de 5 branchements : 4 sur 5 annoncés sans SSH, 4 sur 5 avec. Petit échantillon. SSH non retenu comme cause.
 - Wi-Fi coupé avant de brancher : semble aider à l'usage, NON prouvé (un branchement a réussi Wi-Fi encore actif).
 - INEXPLIQUÉ : une fois, disque partagé côté liseuse (`usb_state` = 1, `/home` démonté), mais rien côté Mac. Revenu après un redémarrage complet.
+
+### A1 à A4 – Affichage direct depuis le Mac (V1.5, 23/12)
+Détails : [affichage.md](affichage.md).
+- A1 : `affiche_e60` et `lancer_affiche.sh` écrits et essayés en machine virtuelle, avec le vrai pilote du stylet. Trouvé pendant ces essais : relancer MainApp en gardant le Wi-Fi rend le stylet muet, puis peut bloquer MainApp en état D. Correctif : `udhcpc` et `wpa_supplicant` arrêtés juste avant la relance.
+- A2, sur la liseuse : deux fichiers installés, md5 OK, `place` = 60. `demarrer` : écran d'attente net. Retour : MainApp revenu, Wi-Fi coupé, stylet OK. SSH revenu après avoir rallumé le Wi-Fi.
+- A3, sur un vrai Mac : `--diagnostic` 23/23 (version 1), puis 29/29 (version 2). Conversion d'un PDF : environ 0,9 s par page (version 1).
+- A3, version 3 (macOS 27.2.1) : `--diagnostic` 30/30. PDF de 12 pages : 0,98 s par page avec un processus, 0,28 s avec quatre.
+- A4, première image : bon sens, centrée, gris distincts ; petits textes gris clair peu lisibles. Tournée de 90 degrés et sans tramage : ces petits textes deviennent lisibles. Document remplacé sans quitter.
+- A4, PDF : pages différentes affichées, texte courant lisible, boutons OK, environ 1 min au total, Retour et stylet OK (deuxième cycle).
+- A4, traces de l'écran précédent visibles derrière la carte fictive. Un passage par l'écran d'attente, blanc, les fait disparaître ; Entrée aussi. `affiche_e60` affiche donc un écran blanc avant la première page (md5 `fe4af97aa2c85b05dfd863ad42ae2727`, 198 essais sur 198). Installé puis confirmé sur la liseuse, stylet OK après Retour.
+- A4, carnet fictif : quatre pages lisibles, traits de coupe retirés. Corps 6 à 7 points : limite de lisibilité. Texte gris à partir de 165 sur 255 : très pâle.
+- Mire du carnet : les 16 valeurs se voient par paires. Clarté relevée sur une seule photo, en % du blanc : 35, 44, 55, 71,5, 73, 87, 89,5, 101. Cohérent avec `nWFGrayLevel = 8` dans `s3c_epd.c`. Onde de l'écran : ne pas y toucher.
+- Version 3 de la commande, sur la liseuse : carte et carnet affichés. Carte : 20-40, 40-80 et plus de 80 se distinguent ; « moins de 5 » et « 5 à 10 » restent proches ; quadrillage visible de près.
+- Mire, version 3, une seule photo, en % du blanc, niveaux 0 à 15 : 45,7 ; 48,9 ; 52,1 ; 54,7 ; 59,8 ; 61,8 ; 65,7 ; 69,6 ; 74,1 ; 75,5 ; 78,8 ; 83,3 ; 88,5 ; 90,6 ; 97,1 ; 101,1. Ordre toujours croissant (avant : 8 paires, dont deux presque confondues). Éclairage différent de la première photo : pourcentages non comparables. Limites : stries verticales fines dans le dégradé continu, cause non établie ; textes de gris 165 et 195 toujours très pâles ; 6 et 7 points difficiles.
+
+### Confirmations tardives (23/12)
+Annoncées par l'utilisateur, sans journal relu :
+- menu à trois choix affiché après un redémarrage complet, avec le `permarun.sh` de SSH, sans telnet ;
+- Prev, dans ce menu, ouvre l'interface Samsung ;
+- le bout gomme du stylet efface dans Notes ;
+- écriture très rapide dans Notes : traits continus, sans trous.
+
+### Préparation de la V1.5 (23/12)
+- Depuis ce dépôt : `affiche_e60` reconstruit à l'identique ; 198 essais sur 198 relancés en machine virtuelle (groupe `mac` relancé ensuite avec la version 3 définitive : 10 sur 10) ; étude du stylet : mêmes résultats. Les photos ont été redressées, recadrées et privées de leurs métadonnées.
+- Commande du Mac, version 3 : reconstruite à l'identique depuis ce dépôt (md5 `10a3627eea9cdd09170b25e743b34300`) ; 112 essais sur 112 sur PC, avec de faux outils macOS.

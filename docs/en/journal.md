@@ -2,7 +2,7 @@
 
 *French version: [journal.md](../journal.md) (reference)*
 
-One-page summary of the tests of December 21 to 23, 2026 (V0 to V1.4). The complete chronological
+One-page summary of the tests of December 21 to 23, 2026 (V0 to V1.5). The complete chronological
 log, with raw results, is in the [full log](../journal.md) (in French).
 
 | Steps | Contents | Result |
@@ -23,6 +23,12 @@ log, with raw results, is in the [full log](../journal.md) (in French).
 | S2, S3 | SSH on the e-reader, then at startup without telnet | ✅ (menu display not explicitly noted) |
 | S4, S5 | `TELNET_ON` fallback, automatic closing of the SSH port | ✅ (second attempt for S4; duration reduced to 5 min for S5) |
 | USB | connections with and without SSH | 4 out of 5 in both cases, no visible difference, small sample |
+| A1 | direct display, e-reader side, in a virtual machine | ✅ (198 out of 198) |
+| A2 to A4 | direct display on the e-reader: images, PDF, buttons, initial white screen, stylus after quitting | ✅ (version 3 of the Mac command: `--diagnostic` 30 out of 30; 12-page PDF: 0.98 s per page with one process, 0.28 s with four) |
+| Grays | test chart photographed | 8 levels shown out of 16 accepted; with version 3 of the command, 16 tints always in increasing order |
+
+Note: the reservations of N2 (Prev) and S2, S3 (menu display) were lifted on December 23, see
+[below](#late-confirmations-december-23).
 
 ## Causes found
 
@@ -31,13 +37,23 @@ log, with raw results, is in the [full log](../journal.md) (in French).
 - **USB disk absent**: `telnet.sh` v3, run from `/home`, prevented it from being unmounted (fixed in v4).
   In another case, the e-reader took the Mac for a Samsung charger (`usb_state` = 2).
 - **First SSH connection cut**: passphrase entered in more than 60 s; solved with `ssh-add`.
+- **Stylus dead after a display** (seen in a virtual machine, before any use on the e-reader): the Wi-Fi programs still
+  held it when MainApp was restarted. They are now stopped just before.
+- **Traces of the previous screen**: an entirely white screen before the first page removes them.
+
+## Late confirmations (December 23)
+
+Reported by the user, without rereading a log: three-choice menu displayed after a full restart with the SSH
+`permarun.sh`, without telnet; Prev opens the Samsung interface in this menu; the eraser end of the stylus erases in Notes;
+very fast writing gives continuous strokes, without gaps.
 
 ## Reservations
 
 - **Unexplained**, once each: a startup stuck on the full Samsung progress bar; a disk shared by the
   e-reader but not seen by the Mac.
-- **Not explicitly confirmed**: eraser end of the stylus, very fast writing without gaps, Prev in the
-  three-choice menu.
+- **Grays**: measured on a single photo for each version, under different lighting: percentages not comparable. Thin
+  vertical streaks in the continuous gradient, cause not established; very pale text at grays 165 and 195; 6 and 7 point
+  text hard to read; the two lightest classes of the map remain close.
 - **Not measured or not tested**: physical blackening time of the screen, the full 60 min of SSH, the
   effect of the Samsung Wi-Fi and sleep settings on SSH, a modified kernel.
 - **Not proven**: that turning off Wi-Fi helps the USB connection.
@@ -45,4 +61,4 @@ log, with raw results, is in the [full log](../journal.md) (in French).
   confidence of 1.00; the result varies from one reading to the next.
 
 Details: [menu.md](menu.md), [noyau.md](noyau.md), [notes.md](notes.md), [ssh.md](ssh.md),
-[usb.md](usb.md).
+[usb.md](usb.md), [affichage.md](affichage.md).

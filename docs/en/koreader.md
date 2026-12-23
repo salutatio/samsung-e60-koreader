@@ -41,6 +41,7 @@ preparing this repository):
 | `notes_e60` (`src/notes_e60/build.sh`, V1.3, see [notes.md](notes.md)) | `3dfe09d0086a3dc295aeb7110a609c48` |
 | `tsp2ev_notes` (`src/tsp2ev_notes/build.sh`, V1.3, see [stylet.md](stylet.md#tsp2ev_notes-variant-v13)) | `adffa0c999b34b6fabb00f63e3451ca1` |
 | `dropbear` (`src/ssh/build.sh`, V1.4, see [ssh.md](ssh.md#building-dropbear)) | `be3bc4c81570bbaf437cbc4334a63d97` |
+| `affiche_e60` (`src/affiche_e60/build.sh`, V1.5, see [affichage.md](affichage.md#installation)) | `fe4af97aa2c85b05dfd863ad42ae2727` |
 
 `src/tsp2ev/build.sh test` also compiles a unit test of the translation for the PC
 (expected: `TEST REUSSI (0 echec(s))`, meaning "TEST PASSED (0 failure(s))").

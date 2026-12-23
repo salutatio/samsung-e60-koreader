@@ -179,14 +179,15 @@ old and new files also works, with two choices only.
 
 The three paths (Next, Prev, timeout) are therefore validated on the e-reader with the two-choice menu.
 
-With the three-choice menu (V1.3, December 22, 2026):
+With the three-choice menu (V1.3, December 22 and 23, 2026):
 
 | Test | Result |
 |---|---|
 | Display of the three-choice menu | ✅ |
 | Enter → Notes, then return to Samsung | ✅ |
 | Next → KOReader | ✅ |
-| Prev → Samsung | not explicitly confirmed; passed in simulation |
+| Prev → Samsung | ✅ reported by the user on December 23, 2026 |
+| Display of the menu with the SSH `permarun.sh`, without telnet | ✅ reported by the user on December 23, 2026, after a full restart |
 
 ### Simulation on a PC
 

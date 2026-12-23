@@ -1,0 +1,175 @@
+---- calcul ----
+ok    md5 et base64 identiques à Python : 17 tailles, dont 240000 octets
+ok    échelle : 40 mises en page, écart maximal 1 sur 255 avec la référence numpy (elle-même à 0.22 de Pillow en moyenne)
+ok    rotations 0/90/180/270, 16 niveaux et quartets identiques à la référence, octet pour octet
+ok    tramage Floyd-Steinberg identique à un calcul en lumière linéaire, écrit autrement ; blanc et noir purs intacts
+ok    tramage : luminosité moyenne conservée (écart 1.41 sur 255 par bande)
+ok    TIFF (petit et gros-boutiste, bandes) et BMP : 11 variantes, gris à 1 près de Pillow
+ok    TIFF et BMP abîmés refusés
+ok    PNG relus par Pillow
+ok    UTF-8 (strict), UTF-16, Windows-1252 : décodage identique à Python
+ok    coupure des lignes sans perte, choix des pages, limite de 60
+ok    marges : cadre du contenu, commun à toutes les pages
+ok    JPEG d'essai : orientation EXIF comprise par Pillow
+      temps ici, node normal : photo 77 ms, page de PDF 16 ms (sans le travail de macOS)
+      temps ici, node --jitless : photo 594 ms, page de PDF 76 ms (sans le travail de macOS)
+== calcul : 12 essais réussis en 14 s
+
+---- commande ----
+ok    image : nom avec espaces, accents, apostrophe, $ et guillemets ; centrée, bandes blanches pures
+ok    trois connexions, scp -O, lot.md5 en dernier, le nom du fichier ne quitte pas le Mac
+ok    identifiant conforme, rien ne reste en attente sur la liseuse
+ok    --trame non : identique à la référence, pixel pour pixel
+ok    --remplir : partie centrale, plein écran
+ok    --tourner 90 : sens des aiguilles d'une montre, plein écran
+ok    photo JPEG avec orientation EXIF redressée
+ok    ImageIO en panne : CoreImage prend le relais
+ok    dernier recours AppKit : signalé
+ok    png transparent : fond blanc ; petite image agrandie
+ok    gif, tiff et extension .HEIC en majuscules (contenu JPEG ici)
+ok    PDF : toutes les pages, dans l'ordre
+ok    PDF : 300x400 remplit exactement 600x800
+ok    --pages 3-4
+ok    --pages au-delà de la fin : signalé
+ok    --marges : contenu agrandi, même cadre sur chaque page
+ok    PDF tourné de 270 : page entière, réduite aux trois quarts
+ok    tracé PDF en panne : vignettes
+ok    surface grise et TIFF en panne : couleur et BMP, même page
+ok    PDF de 61 pages : refusé avec la marche à suivre
+ok    lot de 60 pages (12 s ici avec les faux outils)
+ok    markdown brut : 5 pages, marges respectées
+ok    --taille 40, --pages, police absente
+ok    --apercu : aucune connexion
+ok    --apercu : exactement ce qui est envoyé, avec les gris réels ; blanc blanc, noir à 35 %
+ok    --apercu : n'écrase rien
+ok    --etat et --arret
+ok    E60_HOTE
+ok    sans argument : fichier glissé (barres obliques inverses)
+ok    sans argument : guillemets ou nom tel quel
+ok    « -- » et --aide
+ok    avancement affiché dans un vrai terminal
+DIAGNOSTIC Envoyer_E60, version 3 (la liseuse n'est pas utilisée, rien n'est envoyé)
+[ OK  ] 1. version de macOS : simulateur
+[ OK  ] 2. outils de macOS : tous présents
+[ OK  ] 3. calcul en JavaScript : md5, base64 et quartets justes
+[ OK  ] 4. fichiers : écriture et relecture identiques
+[ OK  ] 5. dessin, accès 1 sur 4 : gris, TIFF : noir, moitié, blanc, blanc = 0 128 255 255
+[ OK  ] 6. dessin, accès 2 sur 4 : couleur, TIFF : noir, moitié, blanc, blanc = 0 128 255 255
+[ OK  ] 7. dessin, accès 3 sur 4 : gris, BMP : noir, moitié, blanc, blanc = 0 128 255 255
+[ OK  ] 8. dessin, accès 4 sur 4 : couleur, BMP : noir, moitié, blanc, blanc = 0 128 255 255
+[ OK  ] 9. image PNG, accès 1 sur 3 : ImageIO, écart de gris maximal 0 sur 255
+[ OK  ] 10. image PNG, accès 2 sur 3 : CoreImage, écart de gris maximal 0 sur 255
+[ OK  ] 11. image PNG, accès 3 sur 3 : AppKit, écart de gris maximal 0 sur 255
+[ OK  ] 12. photo JPEG à redresser : EXIF respecté, écart de gris maximal 0 sur 255
+[ OK  ] 13. image HEIC : écart de gris maximal 0 sur 255
+[ OK  ] 14. PDF, accès 1 sur 2 : tracé direct : carrés, texte, zone utile et rotation justes
+[ OK  ] 15. PDF, accès 2 sur 2 : vignette : carrés, texte, zone utile et rotation justes
+[ OK  ] 16. texte : 13 lignes, encre de x=30 à 527 et y=37 à 466
+[ OK  ] 17. PDF d'imprimeur, format fini : TrimBox respectée, page droite et page tournée
+[ OK  ] 18. PDF d'imprimeur, traits de coupe : traits de coupe reconnus et écartés, page droite et page tournée
+[ OK  ] 19. tramage automatique : photo tramée à 100 %, texte jamais
+[ OK  ] 20. gris réels de l'écran : 8 gris, dont 6 distincts ; dégradé fidèle, 6 teintes distinctes, aperçu relu (écart 0)
+[ OK  ] 21. contraste : texte gris 153 ramené à 87 (simple) et 37 (fort)
+[ OK  ] 22. vitesse du calcul : photo réduite et tramée en 0.04 s, md5 en 0.01 s
+[ OK  ] 23. vitesse, 12 pages, un processus : 12 page(s) convertie(s) en 8.8 s, soit 0.73 s par page ; par page : rendu 0 ms, lecture 561 ms, calcul 104 ms, écriture 6 ms (1 processus)
+[ OK  ] 24. vitesse, 12 pages, 3 processus : 12 page(s) convertie(s) en 4.8 s, soit 0.40 s par page ; par page : rendu 0 ms, lecture 789 ms, calcul 198 ms, écriture 15 ms (3 processus)
+[ OK  ] 25. création des fichiers d'essai : png, pdf et txt écrits
+[ OK  ] 26. chaîne complète, image : 1 page(s) convertie(s) en 0.5 s, soit 0.55 s par page ; tailles et md5 justes
+[ OK  ] 27. chaîne complète, PDF : 2 page(s) convertie(s) en 1.1 s, soit 0.53 s par page ; tailles et md5 justes
+[ OK  ] 28. chaîne complète, texte : 1 page(s) convertie(s) en 0.3 s, soit 0.28 s par page ; tailles et md5 justes
+[ OK  ] 29. scp : option -O acceptée (copie locale)
+[ OK  ] 30. adresse de la liseuse : « e60 » décrit dans ~/.ssh/config
+
+30 essai(s) réussi(s) sur 30, 0 échec(s) gênant(s), 0 échec(s) sans conséquence (un autre accès marche).
+
+ok    --diagnostic : complet, sans connexion
+== commande : 33 essais réussis en 92 s
+
+---- echecs ----
+ok    10 messages de ssh expliqués, pour l'envoi, --etat et --arret
+ok    afficheur non installé
+ok    scp : mémoire pleine, envoi partiel effacé
+ok    scp : coupure, envoi partiel effacé
+ok    place insuffisante : rien n'est envoyé
+ok    place nulle
+ok    place : réponse inattendue
+ok    lot refusé : raison donnée
+ok    montrer : mauvais nombre de pages
+ok    montrer : réponse inattendue
+ok    coupure pendant montrer : lot laissé, --etat conseillé
+ok    l'affichage en cours n'a bougé dans aucun de ces échecs
+ok    17 demandes impossibles : message juste, aucune connexion
+ok    E60_HOTE dangereux refusé
+ok    fichiers abîmés, vides ou protégés : message juste, rien ne reste sur la liseuse
+ok    panne de macOS : renvoie au diagnostic, n'accuse pas le fichier
+ok    PDF : les deux accès en panne
+ok    diagnostic : accès de secours suffisants
+ok    diagnostic : panne réelle comptée
+ok    diagnostic : JavaScript en panne
+ok    diagnostic : hôte non configuré
+ok    interruption, arrêt, fenêtre fermée : temporaires effacés sur le Mac et sur la liseuse
+== echecs : 22 essais réussis en 103 s
+
+---- web ----
+sauté : essai_web.command n'est pas dans le dépôt (ESSAI_WEB=chemin pour l'essayer)
+== web : 0 essais réussis en 0 s
+
+---- photos ----
+ok    zones de photo, tramage limité à ces zones et contraste : identiques à la référence naïve (10 pages, 7 avec photo)
+ok    page mixte : 100.0 % de la photo tramée, aucun pixel du texte
+ok    page mixte : texte identique au rendu sans tramage
+ok    photo : luminosité locale fidèle partout, donc ni aplats ni carrés visibles
+ok    page de texte, tableau rayé et histogramme : aucun tramage
+ok    22 cartes en aplats, dont JPEG abîmés : jamais prises pour des photos ; teintes bien plus justes à l'écran qu'en gris unis
+ok    16 photos, dont 11 vraies : le mode automatique donne le même résultat que le tramage complet
+ok    papier numérisé, page blanche, page noire : aucun tramage, blanc intact
+ok    contraste : texte gris 7 devient 5 puis 2 sur 15 ; blanc, encadré gris et texte blanc sur noir inchangés
+ok    contraste : photo inchangée
+== photos : 10 essais réussis en 37 s
+
+---- gris ----
+ok    texte et traits : gris réel le plus proche pour les 256 valeurs, ordre gardé, jamais plus clair qu'en version 2
+ok    teintes unies 3 à 249 : quadrillage identique à la référence, 21 clartés distinctes, jamais inversées
+ok    12 pages de 8 teintes au hasard, de 4 à 60 points : même teinte, même rendu ; aucun ordre inversé
+ok    titres et textes gris sur blanc : aucun quadrillage
+ok    lisibilité au simulateur : 23 textes gris sur 4 fonds, contraste au moins égal à la version 2 (de +3 à +51 %)
+ok    papier crème ou numérisé : fond d'un seul gris, sans quadrillage sous le texte
+ok    6 photos au simulateur : écart à l'original 14.7 en version 2, 1.2 en version 3 (sur 255)
+ok    table des gris fausse de 4 points au plus : toujours mieux que la version 2 (au pire 73 % de son écart)
+== gris : 8 essais réussis en 41 s
+
+---- imprimeur ----
+ok    TrimBox : 4 rotations identiques à la référence ; 8 boîtes absentes, invalides, plus grandes ou débordantes écartées
+ok    PDF d'imprimeur : même image que le document déjà rogné (photo et aplats : écart moyen 0.11 et 0.01 niveau sur 15)
+ok    fond noir autour du format fini : aucune trace, pour 4 rotations et 4 options
+ok    TrimBox plus grande, vide, débordante ou décalée : page entière affichée
+ok    --page-entiere : comme si la TrimBox n'existait pas
+ok    macOS ne donne pas la TrimBox : page entière, sans erreur
+ok    --marges sans TrimBox : presque la même image qu'avec
+ok    traits de coupe reconnus sur 8 pages de 4 formats, avec ou sans fond perdu
+ok    dans le doute, rien n'est rogné : un coin manque, traits tournés vers l'intérieur, coin mal aligné, cadre complet, texte dans les coins
+ok    texte isolé hors des traits de coupe : gardé
+ok    tailles mélangées, TrimBox sur certaines pages, page toute blanche ; --marges par format
+ok    carnet de démonstration : couverture à bord perdu, traits de coupe reconnus aussi sans la TrimBox
+== imprimeur : 12 essais réussis en 104 s
+
+---- version2 ----
+ok    1, 2, 3 ou 4 processus : pages identiques, remarque dite une seule fois
+ok    un processus s'effondre : reprise complète avec un seul
+ok    --mesure : détail par étape ; moitié des cœurs
+ok    un seul cœur : un processus
+ok    carte : teintes en quadrillage d'office, et dit ; --trame non le retire
+ok    carte : --trame oui force
+ok    photo : tramée d'office, comme en version 1
+ok    PDF : --trame oui, non et automatique, trois résultats ; même texte en non et en automatique
+ok    --contraste simple et fort : texte, PDF et image, de plus en plus noirs
+ok    options nouvelles : erreurs de saisie expliquées
+ok    --etat : afficheur sans document
+ok    refus : ne prétend plus qu'un affichage est resté
+ok    --arret coupé en route : dit que l'arrêt a pu réussir ; jamais si la connexion n'a pas eu lieu
+ok    Wi-Fi coupé en fin d'affichage : dit par --arret, l'aide et le message d'absence
+ok    Ctrl-C pendant une conversion à 4 processus : tout s'arrête aussitôt, rien ne reste
+== version2 : 15 essais réussis en 101 s
+
+Envoyer_E60.command à jour de src/ : True
+TOUT EST BON

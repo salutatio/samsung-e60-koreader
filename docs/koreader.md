@@ -41,6 +41,7 @@ préparation de ce dépôt) :
 | `notes_e60` (`src/notes_e60/build.sh`, V1.3, voir [notes.md](notes.md)) | `3dfe09d0086a3dc295aeb7110a609c48` |
 | `tsp2ev_notes` (`src/tsp2ev_notes/build.sh`, V1.3, voir [stylet.md](stylet.md#variante-tsp2ev_notes-v13)) | `adffa0c999b34b6fabb00f63e3451ca1` |
 | `dropbear` (`src/ssh/build.sh`, V1.4, voir [ssh.md](ssh.md#construire-dropbear)) | `be3bc4c81570bbaf437cbc4334a63d97` |
+| `affiche_e60` (`src/affiche_e60/build.sh`, V1.5, voir [affichage.md](affichage.md#installation)) | `fe4af97aa2c85b05dfd863ad42ae2727` |
 
 `src/tsp2ev/build.sh test` compile aussi un test unitaire de la traduction pour le PC
 (attendu : `TEST REUSSI (0 echec(s))`).

@@ -1,0 +1,3 @@
+obj-m := faux_module.o
+faux_module-objs := faux_e60.o init_module.o
+EXTRA_CFLAGS += -w -Wno-error -std=gnu89 -fno-strict-aliasing

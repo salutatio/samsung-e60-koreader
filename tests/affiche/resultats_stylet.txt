@@ -1,0 +1,54 @@
+===== A. Wi-Fi garde, MainApp relance (il coupe le Wi-Fi 2 s apres)
+# ps_; touche
+    753(MainApp)S 754(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 753 2
+# kill -USR1 $(pidof MainApp); sleep 1; ps_
+    753(MainApp)S 754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# kill $(pidof MainApp); sleep 1; ps_
+    754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# relance; sleep 1; ps_; touche
+    754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S 773(MainApp)S 774(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 773 2
+# sleep 3; ps_; touche
+    754(ktouchparserd)S 773(MainApp)S verifier=1
+    stylet lu par MainApp : RIEN
+# kill $(pidof MainApp); sleep 2; ps_
+    754(ktouchparserd)S 773(MainApp)D verifier=3
+# kill -9 $(pidof MainApp); sleep 1; ps_
+    754(ktouchparserd)S 773(MainApp)D verifier=3
+===== B. comme A, puis Wi-Fi reactive avant d'arreter MainApp de nouveau
+# ps_; touche
+    753(MainApp)S 754(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 753 2
+# kill -USR1 $(pidof MainApp); sleep 1; ps_
+    753(MainApp)S 754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# kill $(pidof MainApp); sleep 1; ps_
+    754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# relance; sleep 4; ps_; touche
+    754(ktouchparserd)S 773(MainApp)S verifier=1
+    stylet lu par MainApp : RIEN
+# kill -USR1 $(pidof MainApp); sleep 1; ps_
+    754(ktouchparserd)S 773(MainApp)S 785(wpa_supplicant)S 787(udhcpc)S verifier=1
+# kill $(pidof MainApp); sleep 2; ps_
+    754(ktouchparserd)S 785(wpa_supplicant)S 787(udhcpc)S verifier=1
+# relance; sleep 1; ps_; touche
+    754(ktouchparserd)S 785(wpa_supplicant)S 787(udhcpc)S 792(MainApp)S 793(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 792 2
+# sleep 3; ps_; touche
+    754(ktouchparserd)S 792(MainApp)S verifier=1
+    stylet lu par MainApp : RIEN
+===== C. Wi-Fi arrete juste avant la relance (udhcpc, wpa_supplicant : TERM)
+# ps_; touche
+    753(MainApp)S 754(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 753 2
+# kill -USR1 $(pidof MainApp); sleep 1; ps_
+    753(MainApp)S 754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# kill $(pidof MainApp); sleep 1; ps_
+    754(ktouchparserd)S 766(wpa_supplicant)S 768(udhcpc)S verifier=1
+# killall udhcpc wpa_supplicant; sleep 1; ps_
+    verifier=0
+# relance; sleep 4; ps_; touche
+    776(MainApp)S 777(ktouchparserd)S verifier=1
+    stylet lu par MainApp : 776 2
+# kill $(pidof MainApp); sleep 2; ps_
+    verifier=0

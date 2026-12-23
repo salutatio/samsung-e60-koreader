@@ -12,7 +12,7 @@ sources. Deduced points are marked as such.
 | Model | Samsung E60, `SNE-60K` board (2010) |
 | Processor | Samsung S5PC100, ARM Cortex-A8 (ARMv7, **vfp** and **neon**) |
 | RAM | 256 MB (≈ 130 MB free while KOReader is running) |
-| Screen | 6" e-ink, 600x800, 4 bits/pixel (16 grays), `/dev/fb0`, `s3c_epd` driver |
+| Screen | 6" e-ink, 600x800, 4 bits/pixel (16 values, but 8 grays shown, see [ecran.md](ecran.md#grays-16-levels-accepted-8-shown)), `/dev/fb0`, `s3c_epd` driver |
 | Buttons | `/dev/input/event0`, `s3c-keypad` (standard evdev) |
 | Stylus | Hanwang digitizer on `/dev/ttySAC2` + `/dev/input/s5p_tsp` (char 215,1) |
 | Wi-Fi | Murata module (Broadcom, `dhd` driver), `eth0` interface |

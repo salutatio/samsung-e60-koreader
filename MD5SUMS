@@ -16,3 +16,5 @@ be469a16b463e4485312c31ee5693422  koreader/frontend/device/samsunge60/event_map.
 76533a00fcf1f37a1b0a30a926626b1c  E60/ssh.sh
 be3bc4c81570bbaf437cbc4334a63d97  E60/ssh/dropbear
 2ea90eb680f9854d709fd876b744691f  E60/arreter_telnet.sh
+51828479e64597810437f41329e97f27  E60/lancer_affiche.sh
+fe4af97aa2c85b05dfd863ad42ae2727  E60/affiche_e60

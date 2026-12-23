@@ -12,7 +12,7 @@ GPL de Samsung. Les points déduits sont signalés comme tels.
 | Modèle | Samsung E60, carte `SNE-60K` (2010) |
 | Processeur | Samsung S5PC100, ARM Cortex-A8 (ARMv7, **vfp** et **neon**) |
 | Mémoire vive | 256 Mo (≈ 130 Mo libres pendant KOReader) |
-| Écran | e-ink 6", 600x800, 4 bits/pixel (16 gris), `/dev/fb0`, pilote `s3c_epd` |
+| Écran | e-ink 6", 600x800, 4 bits/pixel (16 valeurs, mais 8 gris montrés, voir [ecran.md](ecran.md#gris--16-niveaux-acceptés-8-montrés)), `/dev/fb0`, pilote `s3c_epd` |
 | Boutons | `/dev/input/event0`, `s3c-keypad` (evdev standard) |
 | Stylet | numériseur Hanwang sur `/dev/ttySAC2` + `/dev/input/s5p_tsp` (char 215,1) |
 | Wi-Fi | module Murata (Broadcom, pilote `dhd`), interface `eth0` |

@@ -163,7 +163,7 @@ tsp2ev_notes --fifo /tmp/e60_tsp.fifo --gomme --periode 5
 ```
 
 État : la gomme est vérifiée par le test unitaire et la chaîne simulée `tsp2ev_notes` → `notes_e60`.
-Sur l'appareil, l'écriture passe par ce programme et fonctionne, mais l'effacement avec le bout
-gomme n'est **pas encore confirmé explicitement**. KOReader garde `tsp2ev`, qui ignore la gomme.
+Sur l'appareil, l'écriture passe par ce programme et fonctionne ; l'effacement avec le bout
+gomme est **confirmé** (23 décembre 2026, annoncé par l'utilisateur). KOReader garde `tsp2ev`, qui ignore la gomme.
 
 Construction : `sh src/tsp2ev_notes/build.sh`, md5 attendu `adffa0c999b34b6fabb00f63e3451ca1`.

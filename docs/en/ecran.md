@@ -13,6 +13,55 @@
   → `NIBBLE_SWAP = false` in `framebuffer_s3cepd.lua` (fallback option:
   `KO_E60_NIBBLE_SWAP=1`).
 
+## Grays: 16 levels accepted, 8 shown
+
+The framebuffer has 4 bits per pixel, therefore 16 values. **The device only shows 8**: two neighboring values give the
+same gray (0 and 1, 2 and 3… 14 and 15).
+
+<p><img src="../photos/affichage_mire.jpg" alt="Reading test chart displayed on the e-reader: 16 numbered boxes, seen as pairs of the same gray" width="380"></p>
+
+*Page 4 of the [fictitious notebook](../demo/carnet_fictif.pdf), sent by version 2 of the Mac command. Photo of the
+e-reader, straightened and cropped.*
+
+| Values | 0, 1 | 2, 3 | 4, 5 | 6, 7 | 8, 9 | 10, 11 | 12, 13 | 14, 15 |
+|---|---|---|---|---|---|---|---|---|
+| Lightness on the photo, in % of the white of the page | 35 | 44 | 55 | 71.5 | 73 | 87 | 89.5 | 101 |
+
+- **Measured on a single photo**, in daylight: orders of magnitude, not a calibration. The lighting is not
+  uniform, hence the 101%.
+- Two pairs of pairs are almost identical (6-7 and 8-9, 10-11 and 12-13): about **6 clearly distinct grays** remain.
+- Black is not black: about a third of the lightness of white, on this photo.
+- **Read in the driver** (`s3c_epd.c`): `nWFGrayLevel = 8`, with the comment "8 for WD Waveform, 16 for WE
+  Waveform". The waveform is the sequence of pulses that moves the ink. At startup, the driver selects the WD waveform, with
+  8 grays; no call activating the WE waveform was found in this file, and nothing says that it is present on this e-reader.
+- In practice: convert images to these 8 grays, with dithering for photos. The files keep 16 values.
+
+### With the Mac command, version 3
+
+The screen still has its 8 grays. The command ([affichage.md](affichage.md#grays-and-readability)) gets the intermediate
+tints with a fine grid of two grays. The same page, sent by version 3:
+
+<p><img src="../photos/affichage_mire_v3.jpg" alt="The same test chart sent by version 3: 16 boxes, lighter and lighter" width="380"></p>
+
+| Requested level | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Lightness, in % of white | 45.7 | 48.9 | 52.1 | 54.7 | 59.8 | 61.8 | 65.7 | 69.6 |
+| **Requested level** | **8** | **9** | **10** | **11** | **12** | **13** | **14** | **15** |
+| Lightness, in % of white | 74.1 | 75.5 | 78.8 | 83.3 | 88.5 | 90.6 | 97.1 | 101.1 |
+
+- **Before**: 16 boxes seen as 8 pairs, with two pairs of pairs almost identical. **After**: lightness always increasing,
+  from 0 to 15.
+- Measured on **a single photo**. The lighting is not that of the first one: **do not compare the percentages** of the two
+  tables, only the order of the boxes.
+- Still visible: the grid, up close, and thin vertical streaks in the continuous gradient, cause not established.
+  These streaks were already there with version 2.
+
+> **Never try to change the waveform.** These ioctls of the driver **write to the flash memory of the screen
+> controller**: `FBIO_EPD_SPI_WRITE_INSTRUCTION` (`0x40044032`), `FBIO_EPD_SPI_WRITE_WAVEFORM` (`0x40044033`) and
+> `FBIO_EPD_SPI_WRITE_WAVEFORM_WE` (`0x40044034`). A failed or unsuitable write could make the screen
+> **permanently unusable**: restarting would not change anything, and no backup of this memory exists
+> here. No program in this repository calls them.
+
 ## Refresh: ioctls
 
 The screen only updates on request. Two ioctls were spotted (strace of MainApp),
@@ -70,8 +119,8 @@ Recorded by `notes_e60` in `E60/notes.log`, as min / avg / max:
 
 ## Test tools
 
-- `src/epdtest`: `epdtest info` (read only), `epdtest mire` (16 gray bands +
-  eFULL refresh), `epdtest rafraichir` (refresh). C without libc, direct system calls.
+- `src/epdtest`: `epdtest info` (read only), `epdtest mire` (16 bands, one per value,
+  seen in pairs, + eFULL refresh), `epdtest rafraichir` (refresh). C without libc, direct system calls.
 - `koreader-port/E60/test_e60.lua`: pure LuaJIT test (diagonal, black block, 16 bars),
   parameters `type`, `erase_flag`, `full|zone`.
 

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Faux scp : note l'ordre des fichiers et copie dans la « liseuse ».
+printf 'scp %s\n' "$*" >> "$SIM_JOURNAL"
+[ "$1" = -O ] || { echo "scp: Connection closed" >&2; exit 255; }
+if [ -n "$SIM_SCP" ]; then printf '%b\n' "$SIM_SCP" >&2; exit 1; fi
+for dest; do :; done
+case "$dest" in *:/tmp/affiche/envoi.*/) dest="$SIM_LISEUSE${dest#*:}"; [ -d "$dest" ] || { echo "scp: $dest: No such file or directory" >&2; exit 1; };; esac
+while [ $# -gt 1 ]; do case "$1" in -o) shift;; -*) ;; *) cp "$1" "$dest" || exit 1;; esac; shift; done

@@ -31,6 +31,10 @@ soit d'incidents réels (signalés).
 11. Copier une clé SSH **privée** sur la liseuse, ou accepter une empreinte d'hôte sans l'avoir
     comparée ([ssh.md](ssh.md)).
 12. Exposer la liseuse à Internet (redirection de port dans la box) : le noyau date de 2009.
+13. Appeler les ioctls `FBIO_EPD_SPI_WRITE_*` du pilote d'écran : ils **écrivent dans la mémoire flash** du contrôleur
+    et pourraient rendre l'écran définitivement inutilisable ([ecran.md](ecran.md#gris--16-niveaux-acceptés-8-montrés)).
+14. Relancer MainApp en laissant tourner `wpa_supplicant` ou `udhcpc`, qui tiennent encore le stylet : stylet perdu,
+    puis risque d'état D ([affichage.md](affichage.md#pourquoi-quitter-coupe-le-wi-fi-et-ssh)).
 
 ## Toujours
 
@@ -65,6 +69,9 @@ soit d'incidents réels (signalés).
 
 ## En cas de blocage
 
+- Affichage direct : si `arret` répond « afficheur bloque », MainApp n'est volontairement pas relancé. Attendre un peu,
+  puis retirer la batterie. Si `demarrer` répond « stylet dans un etat douteux », redémarrer la liseuse avant
+  d'ouvrir KOReader ou Notes. Ces deux cas n'ont été vus qu'en machine virtuelle.
 - Liseuse figée (boutons et marche/arrêt sans effet) : **retirer la batterie**, puis
   redémarrer normalement. C'est arrivé deux fois (mire avec MainApp actif, saut
   d'`e60boot` v0.3), sans dégât constaté.

@@ -296,7 +296,8 @@ Telnet then stays open, without a password, until the next restart.
   is enough to start telnet again.
 - Kernel from 2009: to be kept to a home network, **never** exposed to the Internet.
 - No SFTP, no port forwarding.
-- KOReader and Notes turn off Wi-Fi, and therefore SSH; turn it back on afterwards in the Samsung interface.
+- KOReader and Notes turn off Wi-Fi, and therefore SSH; turn it back on afterwards in the Samsung interface. The direct
+  display keeps it, but turns it off when you quit ([affichage.md](affichage.md#why-quitting-turns-off-wi-fi-and-ssh)).
 
 ## Test status
 
@@ -311,6 +312,7 @@ Telnet then stays open, without a password, until the next restart.
 | Interactive console, without a root line in `/etc/passwd` | ✅ |
 | Keys kept after a restart | ✅ |
 | `permarun.sh` without telnet, after a restart: port 22 open, port 23 closed | ✅ |
+| Three-choice menu displayed with this same `permarun.sh` | ✅ |
 | `TELNET_ON`: telnet comes back once, file deleted | ✅ on the second test; the first was inconclusive (number of restarts uncertain) |
 | Automatic closing of the port, duration reduced to 5 min (`demarrer 5`) | ✅ e-reader reachable, ports 22 and 23 closed |
 | Same closing after the usual 60 min | not waited for; only the duration changes |

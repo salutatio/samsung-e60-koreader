@@ -179,14 +179,15 @@ l'ancien et du nouveau fonctionne aussi, avec deux choix seulement.
 
 Les trois chemins (Next, Prev, délai) sont donc validés sur la liseuse avec le menu à deux choix.
 
-Avec le menu à trois choix (V1.3, 22 décembre 2026) :
+Avec le menu à trois choix (V1.3, 22 et 23 décembre 2026) :
 
 | Essai | Résultat |
 |---|---|
 | Affichage du menu à trois choix | ✅ |
 | Entrée → Notes, puis retour à Samsung | ✅ |
 | Next → KOReader | ✅ |
-| Prev → Samsung | pas confirmé explicitement ; réussi en simulation |
+| Prev → Samsung | ✅ annoncé par l'utilisateur le 23 décembre 2026 |
+| Affichage du menu avec le `permarun.sh` de SSH, sans telnet | ✅ annoncé par l'utilisateur le 23 décembre 2026, après un redémarrage complet |
 
 ### Simulation sur PC
 

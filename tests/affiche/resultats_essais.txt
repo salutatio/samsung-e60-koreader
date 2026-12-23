@@ -1,0 +1,236 @@
+
+== affichage : 29/29 en 63 s
+OK    etat avant tout : AFFICHE ARRETE, code 0  [AFFICHE ARRETE]
+OK    demarrer : AFFICHE PRET, code 0, ssh rend la main  [5 s]
+OK    MainApp arrete, afficheur lance
+OK    ecran d'attente : blanc avec un texte
+OK    etat sans document : AFFICHE page 0/0, code 0 (precision 6)  [AFFICHE page 0/0]
+OK    scp -O du lot (3 pages)
+OK    montrer : AFFICHE OK 3, code 0  [AFFICHE OK 3, 1.4 s]
+OK    page 1 : les 240000 octets exacts a l'ecran
+OK    Page suivante : page 2, pixels exacts, un seul rafraichissement  [AFFICHE page 2/3]
+OK    Page precedente : page 1, pixels exacts, un seul rafraichissement  [AFFICHE page 1/3]
+OK    Bas : page 2, pixels exacts, un seul rafraichissement  [AFFICHE page 2/3]
+OK    Droite : page 3, pixels exacts, un seul rafraichissement  [AFFICHE page 3/3]
+OK    Haut : page 2, pixels exacts, un seul rafraichissement  [AFFICHE page 2/3]
+OK    Gauche : page 1, pixels exacts, un seul rafraichissement  [AFFICHE page 1/3]
+OK    premiere page, Page precedente : rien
+OK    Entree : rafraichissement complet de la meme page
+OK    Volume, Menu, Marche/arret : sans effet
+OK    touche maintenue : une seule page
+OK    rebond (20 ms) : une seule page  [AFFICHE page 2/3]
+OK    appuis pendant un rafraichissement : pas empiles, page finale directe  [3 rafraichissements pour 6 appuis]
+OK    derniere page, Page suivante : rien
+OK    demarrer pendant l'affichage : PRET, lot conserve
+OK    Retour : MainApp relance une seule fois
+OK    Retour : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    etat apres : AFFICHE ARRETE ; lots supprimes de /tmp
+OK    montrer demarre l'afficheur s'il le faut : un ecran blanc, puis la page  [AFFICHE OK 1, 7 s]
+OK    Accueil : MainApp relance une seule fois
+OK    Accueil : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 20 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== refus : 21/21 en 46 s
+OK    depart : lot de 2 pages, page 2  [AFFICHE OK 2]
+OK    ID vide : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID avec / : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID avec point : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID de 33 caracteres : refuse, affichage intact, lot efface  [ID invalide (32 caracteres au plus)]
+OK    ID accentue : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID avec espace : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID avec commande : refuse, affichage intact, lot efface  [ID invalide]
+OK    ID avec * : refuse, affichage intact, lot efface  [ID invalide]
+OK    envoi absent : refuse, affichage intact, lot efface  [envoi.rien absent]
+OK    page tronquee : refuse, affichage intact, lot efface  [p0001.raw : 239999 octets au lieu de 240000]
+OK    page trop longue : refuse, affichage intact, lot efface  [p0001.raw : 240001 octets au lieu de 240000]
+OK    md5 faux : refuse, affichage intact, lot efface  [md5 different : transfert incomplet ou abime]
+OK    lot.md5 absent : refuse, affichage intact, lot efface  [lot.md5 absent]
+OK    lot.md5 incomplet : refuse, affichage intact, lot efface  [lot.md5 mal forme (attendu 2 lignes "md5  pNNNN.raw")]
+OK    chemin dans lot.md5 : refuse, affichage intact, lot efface  [lot.md5 mal forme (attendu 1 lignes "md5  pNNNN.raw")]
+OK    lot.md5 au format md5 -r (un espace) : refuse, affichage intact, lot efface  [lot.md5 mal forme (attendu 1 lignes "md5  pNNNN.raw")]
+OK    page en double dans lot.md5 : refuse, affichage intact, lot efface  [md5 different : transfert incomplet ou abime]
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 4 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== refus2 : 17/17 en 47 s
+OK    depart : lot de 2 pages, page 2  [AFFICHE OK 2]
+OK    trou dans la numerotation : refuse, affichage intact, lot efface  [p0002.raw manque (numerotation continue a partir de p0001)]
+OK    numerotation depuis 0 : refuse, affichage intact, lot efface  [p0001.raw manque (numerotation continue a partir de p0001)]
+OK    fichier en trop : refuse, affichage intact, lot efface  [nom de fichier inattendu dans le lot]
+OK    fichier cache en trop : refuse, affichage intact, lot efface  [nom de fichier inattendu dans le lot]
+OK    aucune page : refuse, affichage intact, lot efface  [aucune page]
+OK    page = lien symbolique : refuse, affichage intact, lot efface  [lien symbolique dans le lot]
+OK    lot.md5 = lien symbolique : refuse, affichage intact, lot efface  [lien symbolique dans le lot]
+OK    page = dossier : refuse, affichage intact, lot efface  [element qui n'est pas un fichier dans le lot]
+OK    page = FIFO : refuse, affichage intact, lot efface  [element qui n'est pas un fichier dans le lot]
+OK    envoi = lien symbolique : refuse, affichage intact, lot efface  [envoi.r est un lien]
+OK    liens refuses : leurs cibles ne sont pas touchees  [/tmp/page   /tmp/x.md5
+
+/tmp/ailleurs:
+lot.md5    p0001.raw]
+OK    61 pages : refuse, affichage intact, lot efface  [61 pages, maximum 60]
+OK    apres tous les refus : page precedente du bon lot
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 5 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== remplacement : 6/6 en 37 s
+OK    remplacement : page 1 du nouveau lot, pixels exacts  [2.9 s]
+OK    ancien lot supprime
+OK    remplacement demande pendant un rafraichissement, ID deja utilise  [AFFICHE OK 2]
+OK    connexion coupee pendant montrer : le lot s'affiche quand meme, rien ne traine
+OK    deux montrer simultanes : les deux OK, le dernier affiche entier  [AFFICHE OK 1 / AFFICHE OK 2 / AFFICHE page 1/2]
+OK    REGLE : 9 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== place : 6/6 en 25 s
+OK    lot maximal de 60 pages (14,4 Mo)  [AFFICHE OK 60, 7.0 s]
+OK    60e page : pixels exacts  [AFFICHE page 60/60]
+OK    place avec 60 pages affichees : encore 60  [60]
+OK    arret avec 60 pages : MainApp relance une seule fois
+OK    arret avec 60 pages : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 5 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== plein : 10/10 en 67 s
+OK    place : 8 Mo de marge, lot affiche compris (precision 3)  [11 pages pour 10888 Ko libres]
+OK    un lot de la taille annoncee par place passe  [AFFICHE OK 11]
+OK    /tmp plein : place = 0
+OK    /tmp plein : transfert en echec, montrer refuse, affichage intact  [AFFICHE REFUS : p0001.raw : 0 octets au lieu de 240000]
+OK    /tmp plein : les boutons marchent encore  [AFFICHE page 2/11]
+OK    /tmp plein : arret
+OK    arret, /tmp plein : MainApp relance une seule fois
+OK    arret, /tmp plein : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    /tmp plein : demarrer refuse, MainApp pas touche  [AFFICHE REFUS : copie de lancer_affiche.sh impossible (/tmp plein ?)]
+OK    REGLE : 5 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== precisions : 14/14 en 39 s
+OK    depart : /tmp/affiche n'existe pas
+OK    place : 60, code 0, dossier cree (precision 5)  [60]
+OK    envois de 9 min : conserves  [envoi.lien    envoi.moyen   envoi.vieux   envoi.vieux2
+Thu Jan  1 00:09:17 UTC 1970]
+OK    montrer traite un envoi de 12 min, efface les autres de plus de 10 min, garde celui de 3 min (precision 2)  [AFFICHE OK 1 reste : envoi.moyen]
+OK    lien abandonne : efface sans toucher sa cible
+OK    detache : session propre, SIGHUP ignore (precision 1)
+OK    detache : entree et sorties sur /dev/null ou le journal
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    lot valide, afficheur absent : REFUS, code 1, lot efface, MainApp intact (precision 4)  [AFFICHE REFUS : /home/E60/affiche_e60 absent]
+OK    lot valide, afficheur abime : REFUS, code 1 (precision 4)  [AFFICHE REFUS : l'afficheur s'est arrete aussitot (code 139)]
+OK    afficheur abime : MainApp relance une seule fois
+OK    afficheur abime : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 4 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== arrets : 11/11 en 47 s
+OK    arret : AFFICHE ARRETE, code 0  [2.3 s]
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    arret quand rien ne tourne : AFFICHE ARRETE, MainApp intact
+OK    SIGTERM a l'afficheur : MainApp relance une seule fois
+OK    SIGTERM a l'afficheur : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    plantage de l'afficheur (SIGSEGV) : MainApp relance une seule fois
+OK    plantage de l'afficheur (SIGSEGV) : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    rafale de signaux au service : MainApp relance une seule fois
+OK    rafale de signaux au service : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 8 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== secours : 13/13 en 37 s
+OK    service tue par kill -9 : l'afficheur orphelin assure le secours : MainApp relance une seule fois
+OK    service tue par kill -9 : l'afficheur orphelin assure le secours : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    service et afficheur tues : MainApp absent
+OK    arret repare
+OK    kill -9 des deux, puis arret : MainApp relance une seule fois
+OK    kill -9 des deux, puis arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    ecran en erreur : demarrer refuse  [AFFICHE REFUS : l'afficheur s'est arrete aussitot (code 2)]
+OK    ecran en erreur : MainApp relance une seule fois
+OK    ecran en erreur : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    boutons absents : demarrer refuse  [AFFICHE REFUS : l'afficheur s'est arrete aussitot (code 3)]
+OK    boutons absents : MainApp relance une seule fois
+OK    boutons absents : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 3 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== bloque : 7/7 en 48 s
+OK    afficheur bloque dans le pilote : arret le signale, code 1  [AFFICHE REFUS : afficheur bloque dans le pilote de l'ecran ; retirer la batterie s'il ne se debloque pas (24 s)]
+OK    MainApp n'est PAS relance (afficheur en etat D)
+OK    demarrer refuse aussi
+OK    KOReader et Notes refuses (verrou garde)
+OK    pilote debloque : MainApp relance une seule fois
+OK    pilote debloque : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 3 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== mainapp : 7/7 en 51 s
+OK    MainApp revient (hors lanceur) : l'afficheur sort sans dessiner, meme avec une touche
+OK    aucun second MainApp  [2 lancements]
+OK    MainApp ignore SIGTERM : kill -9 apres 5 s, puis PRET  [AFFICHE PRET, 12 s]
+OK    puis MainApp relance
+OK    MainApp revient pendant un rafraichissement : aucun autre ne part  [1 dessin(s)]
+OK    le temoin du banc voit bien MainApp (0 au debut de ce dessin, 1 a la fin)  [7 t=4294715786 par=affiche_e60 type=0 zone=0,0,600x800 dfmt=2 erase=1 async=0 mainapp=0/1 superpose=0]
+OK    REGLE : 7 dessins, tous eFULL, aucun superpose, aucun commence pendant que MainApp tourne
+
+== verrous : 14/14 en 50 s
+OK    verrou de KOReader ou de Notes : refuse, MainApp intact, aucun dessin  [KOReader, Notes ou un autre affichage est en cours (pid 767)]
+OK    verrou d'autrui conserve
+OK    test_stylet.sh en cours : refuse, MainApp intact, aucun dessin  [test_stylet.sh est en cours (pid 767)]
+OK    menu de demarrage en cours : refuse, MainApp intact, aucun dessin  [le menu de demarrage est en cours (pid 767)]
+OK    programme luajit sans verrou : refuse, MainApp intact, aucun dessin  [luajit tourne deja]
+OK    tsp2ev absent : refuse, MainApp intact, aucun dessin  [/home/E60/tsp2ev absent]
+OK    MainApp pas en etat A : refuse, MainApp intact, aucun dessin  [MainApp n'est pas en etat A stable (code 0), rien n'est modifie]
+OK    etat A instable : refuse, MainApp intact, aucun dessin  [MainApp n'est pas en etat A stable (code 0), rien n'est modifie]
+OK    verrou perime ignore ; double lancement simultane : un seul afficheur, deux PRET  [AFFICHE PRET / AFFICHE PRET]
+OK    lancer_koreader.sh et lancer_notes.sh refusent pendant l'affichage
+OK    verrou de commande perime : ignore
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 2 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== deconnexion : 17/17 en 59 s
+OK    depart : wpa_supplicant herite du stylet, comme sur la liseuse
+OK    connexion coupee pendant demarrer : l'afficheur demarre quand meme  [AFFICHE page 0/0]
+OK    montrer apres reconnexion  [AFFICHE OK 2]
+OK    dropbear entierement arrete : l'affichage et les boutons continuent
+OK    Wi-Fi intact : memes wpa_supplicant et udhcpc
+OK    rien de /home n'est ouvert (fd, cwd, exe, maps)
+OK    /home se demonte pendant l'affichage
+OK    /home demonte : les boutons marchent
+OK    /home demonte, Retour : MainApp relance avec son environnement
+OK    vrai pilote : apres ce cycle avec Wi-Fi, MainApp recoit le stylet
+OK    nouveau demarrer sans rallumer le Wi-Fi : PRET, aucun blocage  [AFFICHE PRET]
+OK    second cycle, sans Wi-Fi : MainApp relance une seule fois
+OK    second cycle, sans Wi-Fi : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    nouveau demarrer apres Wi-Fi rallume dans MainApp : PRET  [AFFICHE PRET]
+OK    troisieme cycle, avec Wi-Fi : MainApp relance une seule fois
+OK    troisieme cycle, avec Wi-Fi : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    REGLE : 9 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== absent : 4/4 en 75 s
+OK    MainApp absent, moins de 60 s apres l'allumage : refuse  [AFFICHE REFUS : liseuse en cours de demarrage, reessayer dans une minute]
+OK    MainApp absent ensuite : PRET  [AFFICHE PRET]
+OK    sans environnement sauve : valeurs de rcS, rien de SSH  [lancement pid=1068 args=-qws cwd=/usr/local/Trolltech/QtEmbedded-4.5.1-arm/bin QWS_MOUSE_PROTO=s5pc100_mouseplugin LANG=ko_KR.UTF-8 nenv=10 ssh=]
+OK    REGLE : 2 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== mac : 10/10 en 32 s
+OK    Mac --etat, rien d'affiche  [Aucun document affiché : la liseuse est sur son interface habituelle.]
+OK    Mac : envoi d'un texte, affiche  [Envoi de 6 page(s)... | Affiché sur la liseuse : 6 page(s).]
+OK    Mac --etat  [La liseuse affiche la page 1 sur 6.]
+OK    Mac : rien ne reste dans /tmp/affiche
+OK    Mac --arret  [Affichage quitté : la liseuse revient à l'interface Samsung. | Son Wi-Fi se coupe : le rallumer sur la liseuse avant le prochain envoi.]
+OK    Mac --arret : MainApp relance une seule fois
+OK    Mac --arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    Mac : refus de la liseuse rapporte  [ERREUR : la liseuse a refusé le lot : KOReader, Notes ou un autre affichage est en cours (pid 1042) | Si un document était déjà affiché, il doit l'être encore (--etat pour vérifier).]
+OK    Mac : envoi refuse efface
+OK    REGLE : 3 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+== stylet : 12/12 en 60 s
+OK    montrer  [AFFICHE OK 1]
+OK    arret par SSH : la reponse arrive avant la coupure du Wi-Fi  [AFFICHE ARRETE]
+OK    arret : MainApp relance une seule fois
+OK    arret : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK    journal : Wi-Fi arrete, puis stylet libre (code 0), puis MainApp
+OK    vrai pilote : MainApp recoit le stylet apres le cycle
+OK    nouveau cycle avec Wi-Fi : PRET  [AFFICHE PRET]
+OK    wpa_supplicant qui ne s'arrete pas : MainApp relance une seule fois
+OK    wpa_supplicant qui ne s'arrete pas : environnement et dossier de MainApp intacts, verrous rendus, afficheur parti
+OK      stylet marque douteux
+OK      demarrer ensuite : refuse, MainApp intact  [AFFICHE REFUS : stylet dans un etat douteux, redemarrer la liseuse d'abord]
+OK    REGLE : 5 dessins, tous eFULL, aucun superpose, aucun pendant que MainApp tourne
+
+=== TOTAL : 198 reussis sur 198, 16 groupes, 220 s

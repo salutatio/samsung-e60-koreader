@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# faux sips : pas de vrai HEIC ici, un PNG prend sa place (Pillow lit le contenu, pas le nom)
+import shutil, sys
+a = sys.argv[1:]
+assert a[:3] == ["-s", "format", "heic"] and a[4] == "--out"
+shutil.copy(a[3], a[5])

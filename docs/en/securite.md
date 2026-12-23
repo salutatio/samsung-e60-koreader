@@ -31,6 +31,10 @@ or from real incidents (marked as such).
 11. Copy a **private** SSH key onto the e-reader, or accept a host fingerprint without having
     compared it ([ssh.md](ssh.md)).
 12. Expose the e-reader to the Internet (port forwarding in the router): the kernel dates from 2009.
+13. Call the `FBIO_EPD_SPI_WRITE_*` ioctls of the screen driver: they **write to the flash memory** of the controller
+    and could make the screen permanently unusable ([ecran.md](ecran.md#grays-16-levels-accepted-8-shown)).
+14. Restart MainApp while `wpa_supplicant` or `udhcpc` are still running, because they still hold the stylus: stylus lost,
+    then risk of state D ([affichage.md](affichage.md#why-quitting-turns-off-wi-fi-and-ssh)).
 
 ## Always
 
@@ -65,6 +69,9 @@ or from real incidents (marked as such).
 
 ## If the device is stuck
 
+- Direct display: if `arret` answers « afficheur bloque » (viewer stuck), MainApp is deliberately not restarted. Wait a
+  little, then remove the battery. If `demarrer` answers « stylet dans un etat douteux » (stylus in a doubtful state),
+  restart the e-reader before opening KOReader or Notes. These two cases were only seen in a virtual machine.
 - E-reader frozen (buttons and power button without effect): **remove the battery**, then
   restart normally. This happened twice (test pattern with MainApp active, `e60boot`
   v0.3 jump), with no damage observed.

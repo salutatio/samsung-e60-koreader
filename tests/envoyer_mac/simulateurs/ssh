@@ -1,0 +1,10 @@
+#!/bin/sh
+# Faux ssh : la « liseuse » est le dossier $SIM_LISEUSE. SIM_SSH choisit la panne, SIM_QUAND le moment.
+printf 'ssh %s\n' "$*" >> "$SIM_JOURNAL"
+case "$*" in "-n -o BatchMode=yes -o ConnectTimeout="*" -- ${SIM_HOTE:-e60} "*) ;; "-G "*) printf 'user root\nhostname %s\nport 22\n' "${SIM_ADRESSE:-192.0.2.7}"; exit 0;; *) echo "options ssh inattendues : $*" >&2; exit 99;; esac
+for cmd; do :; done
+case "$cmd" in *" place"*) q=place;; *montrer*) q=montrer;; *"rm -rf"*) q=rm;; *) q=autre;; esac
+if [ -n "$SIM_SSH" ] && { [ -z "$SIM_QUAND" ] || [ "$SIM_QUAND" = $q ]; }; then printf '%b\n' "$SIM_SSH" >&2; exit ${SIM_CODE:-255}; fi
+cd "$SIM_LISEUSE" || exit 98
+printf '%s\n' "$cmd" | sed "s#/tmp/affiche#$SIM_LISEUSE/tmp/affiche#g; s#/home/E60#$SIM_LISEUSE/home/E60#g" > "$SIM_LISEUSE/cmd"
+exec sh "$SIM_LISEUSE/cmd"

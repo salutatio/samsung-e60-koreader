@@ -30,8 +30,8 @@ The top bar is operated with the stylus:
 | « Quitter » (Quit) | saves and returns to the Samsung interface |
 
 Buttons: **Prev / Next** = previous / next page, **Menu** = redraw, **Back** = quit.
-The eraser end of the stylus is also supported by the program, but not yet confirmed on
-the device (see [Results](#results-on-the-e-reader-december-22-2026)).
+The eraser end of the stylus also erases (confirmed on the device, see
+[Results](#results-on-the-e-reader-december-22-and-23-2026)).
 
 Automatic saving after 2 s without changes, about every 10 s if you write without
 stopping, when changing page and when quitting.
@@ -69,7 +69,7 @@ Folder `Notes_E60/` on the USB drive (`/home/Notes_E60` on the e-reader), create
 
 - `page-NNNN.traits`: the original, as text. Each stroke keeps its size, its points, the pressure
   and the time. It can be rendered at any scale.
-- `page-NNNN.png`: image of the page, 600x744 pixels, 16 gray levels.
+- `page-NNNN.png`: image of the page, 600x744 pixels, 16 gray levels in the file.
 - `page-NNNN.traits.abime`: copy kept if an incomplete file was found on opening.
 
 ```
@@ -175,7 +175,7 @@ A single measurement, on **one page of 78 characters** in one person's handwriti
   the image of the page remains in the Word file and the PDF.
 - Idea considered, not done: read line by line and compare several readings.
 
-## Results on the e-reader (December 22, 2026)
+## Results on the e-reader (December 22 and 23, 2026)
 
 | Test | Result |
 |---|---|
@@ -188,8 +188,8 @@ A single measurement, on **one page of 78 characters** in one person's handwriti
 | Mac, conversion: txt, docx and pdf produced and checked | ✅ |
 | Mac, second run without changes: no reconversion | ✅ |
 | Mac, second test, three pages | ✅ no failures |
-| Eraser end of the stylus | not explicitly confirmed |
-| Very fast writing without gaps | not explicitly confirmed |
+| Eraser end of the stylus | ✅ reported by the user on December 23, 2026 |
+| Very fast writing: continuous strokes, without gaps | ✅ reported by the user on December 23, 2026 |
 
 ## Limits
 
