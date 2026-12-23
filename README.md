@@ -9,7 +9,8 @@ script run at startup.
 
 > **Mandatory condition**: this project flashes nothing, but the firmware must **already** be 1002.0 with the
 > community "bohwaz" modification, which runs the scripts in `/home/Custom`
-> ([docs/en/telnet.md](docs/en/telnet.md)). Without it, nothing starts. It is not provided here.
+> ([docs/en/telnet.md](docs/en/telnet.md)). Without it, nothing starts. It comes from the community firmware **FoxFirmware v2.1** (2011), which is not provided
+> here: installing it means flashing, with a risk ([docs/en/telnet.md](docs/en/telnet.md#where-this-modification-comes-from)).
 >
 > **Tested on one e-reader only**, at your own risk. Project made with the help of an AI, for the code and the documentation.
 >

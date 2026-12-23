@@ -9,7 +9,8 @@ lancé au démarrage.
 
 > **Condition indispensable** : ce projet ne flashe rien, mais le firmware doit **déjà** être le 1002.0 avec la
 > modification communautaire « bohwaz », qui exécute les scripts de `/home/Custom`
-> ([docs/telnet.md](docs/telnet.md)). Sans elle, rien ne se lance. Elle n'est pas fournie ici.
+> ([docs/telnet.md](docs/telnet.md)). Sans elle, rien ne se lance. Elle vient du firmware communautaire **FoxFirmware v2.1** (2011), qui n'est pas fourni
+> ici : l'installer demande de flasher, avec un risque ([docs/telnet.md](docs/telnet.md#doù-vient-cette-modification)).
 >
 > **Essayé sur une seule liseuse**, à vos risques. Projet réalisé avec l'aide d'une IA, pour le code et la documentation.
 >

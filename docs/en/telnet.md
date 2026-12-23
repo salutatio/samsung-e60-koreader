@@ -20,6 +20,21 @@ for SSH, see [menu.md](menu.md); only exception: `TELNET_ON`, below): if a scrip
 next startup. So **`customrun.sh` must be put back** (over USB) before each
 restart where telnet is wanted.
 
+### Where this modification comes from
+
+From the **FoxFirmware v2.1** firmware (2011) of the community project [e60-open](https://code.google.com/archive/p/e60-open), file `E60FR-CP.bin`,
+47,559,868 bytes, md5 `73d11c665d959aee4b259a74f5e10656`. The e-reader used here had received it long before.
+Verified: the `/etc/init.d/rcS` extracted from this image is identical, line for line, to the one on the e-reader (80 lines,
+ignoring blank lines and spacing).
+
+- This firmware is **not provided here**: it contains Samsung programs. The file and the original instructions are in the
+  e60-open archive (pages "Firmwaresdisponibles", "UpgradeProcedure" and "RecoveryMode").
+- Its authors provide it **at the user's own risk**. A failed or interrupted flash can make the e-reader unusable.
+  They advise having the official Samsung firmware ready first, for the rescue mode.
+- It is made for the **European** version (the file header is specific to the region).
+- **Installing this firmware was not repeated or tested during this project.**
+- If the e-reader already runs `customrun.sh`, there is **nothing to flash**.
+
 ## The scripts (`scripts/Custom/`)
 
 - `customrun.sh`: starts `telnet.sh` detached (`setsid nohup … &`) and returns

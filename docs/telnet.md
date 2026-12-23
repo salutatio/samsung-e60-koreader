@@ -20,6 +20,21 @@ Pour telnet, le projet n'utilise **que `customrun.sh`** (`permarun.sh` sert au m
 démarrage suivant. Il faut donc **reposer `customrun.sh`** (par USB) avant chaque
 redémarrage où l'on veut telnet.
 
+### D'où vient cette modification
+
+Du firmware **FoxFirmware v2.1** (2011) du projet communautaire [e60-open](https://code.google.com/archive/p/e60-open), fichier `E60FR-CP.bin`,
+47 559 868 octets, md5 `73d11c665d959aee4b259a74f5e10656`. La liseuse de ce projet l'avait reçu bien avant.
+Vérifié : le `/etc/init.d/rcS` extrait de cette image est identique, ligne pour ligne, à celui de la liseuse (80 lignes,
+hors lignes vides et espaces).
+
+- Ce firmware **n'est pas fourni ici** : il contient des programmes de Samsung. Le fichier et la notice d'origine sont
+  dans l'archive e60-open (pages « Firmwaresdisponibles », « UpgradeProcedure » et « RecoveryMode »).
+- Ses auteurs le donnent **aux risques de l'utilisateur**. Un flash raté ou interrompu peut rendre la liseuse inutilisable.
+  Ils conseillent d'avoir d'abord le firmware officiel de Samsung prêt pour le mode de secours.
+- Il est fait pour la version **européenne** (l'en-tête du fichier est propre à la région).
+- **L'installation de ce firmware n'a pas été refaite ni essayée pendant ce projet.**
+- Si la liseuse exécute déjà `customrun.sh`, il n'y a **rien à flasher**.
+
 ## Les scripts (`scripts/Custom/`)
 
 - `customrun.sh` : lance `telnet.sh` détaché (`setsid nohup … &`) et rend la main tout de
