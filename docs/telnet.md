@@ -1,5 +1,8 @@
 # Console telnet (sans flasher)
 
+> Depuis la V1.4, telnet est remplacé par **SSH** ([ssh.md](ssh.md)). Il ne sert plus qu'à installer
+> SSH et de secours. Ce document décrit aussi le mécanisme de démarrage, commun aux deux.
+
 ## Le point d'accroche : modification « bohwaz »
 
 Le firmware de la liseuse (1002.0) comporte déjà la modification communautaire
@@ -10,8 +13,8 @@ Le firmware de la liseuse (1002.0) comporte déjà la modification communautaire
 - exécute `/home/Custom/customrun.sh` **une seule fois** : il est d'abord renommé
   `customrun-AAAA-MM-JJ-HH-MM-SS.sh`, puis lancé (en root).
 
-Pour telnet, le projet n'utilise **que `customrun.sh`** (`permarun.sh` sert au menu, voir
-[menu.md](menu.md)) : si un script pose problème, il disparaît au
+Pour telnet, le projet n'utilise **que `customrun.sh`** (`permarun.sh` sert au menu et
+à SSH, voir [menu.md](menu.md) ; seule exception : `TELNET_ON`, ci-dessous) : si un script pose problème, il disparaît au
 démarrage suivant. Il faut donc **reposer `customrun.sh`** (par USB) avant chaque
 redémarrage où l'on veut telnet.
 
@@ -31,6 +34,12 @@ Les processus lancés depuis `rcS` reçoivent SIGHUP à la fin de `rcS` : d'où
 Empreintes : `customrun.sh` `61198f0d2dc0fd6b6f8c502cb8e6bb7a`,
 `telnet.sh` `6c118cc5fed164dc7d5a36bc4fb193cf`.
 
+`customrun_ssh.sh` (`973e50431e842e027d03f8b5eef18ce1`), à copier sous le nom `customrun.sh`, lance
+telnet **et** SSH.
+
+`telnet.sh` ne ferme pas telnet au bout de 60 min : seule sa surveillance cesse. La console reste
+ouverte jusqu'au redémarrage.
+
 ## Utilisation
 
 1. Copier les deux fichiers dans `Custom/` sur le disque USB de la liseuse.
@@ -41,6 +50,16 @@ Empreintes : `customrun.sh` `61198f0d2dc0fd6b6f8c502cb8e6bb7a`,
 > **Attention** : console root **sans mot de passe**. À n'utiliser que sur un réseau
 > domestique de confiance. Elle disparaît au redémarrage suivant (sauf si `customrun.sh`
 > est reposé).
+
+## Retour de telnet après le passage à SSH
+
+Avec `scripts/ssh/permarun.sh`, telnet n'est plus lancé. Pour le retrouver, par USB :
+
+1. créer le fichier vide `E60/TELNET_ON`, éjecter, redémarrer une seule fois : telnet revient pour ce
+   démarrage et le fichier est effacé (validé sur la liseuse) ;
+2. ou reposer `Custom/customrun.sh`, comme plus haut.
+
+Redémarrer ensuite pour refermer telnet.
 
 ## Remarques
 

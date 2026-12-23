@@ -1,6 +1,6 @@
 # Journal des tests (chronologique)
 
-Étapes du projet, du 21 au 22 décembre 2026 (V0, V1, V1.1, V1.2 puis V1.3). Les sections « Résultats détaillés » sont
+Étapes du projet, du 21 au 23 décembre 2026 (V0, V1, V1.1, V1.2, V1.3 puis V1.4). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 
 ## Vue d'ensemble
@@ -35,6 +35,12 @@ reprises du journal de test tenu pendant les essais.
 | N1 | Notes sur la liseuse : écriture, outils, pages, mode doux puis mode rapide | ✅ |
 | N2 | menu à trois choix (Entrée → Notes) | ✅ (Prev non confirmé) |
 | N3 | conversion des notes sur Mac | ✅ (reconnaissance imparfaite) |
+| S1 | SSH en émulation (noyau 2.6.29.4 vanilla, qemu) | ✅ (64 sur 64) |
+| S2 | SSH sur la liseuse : clé, commandes, `scp -O`, console interactive | ✅ |
+| USB | branchements avec et sans SSH | pas d'écart visible (4 sur 5 dans les deux cas) |
+| S3 | menu et SSH au démarrage, sans telnet | ✅ (menu non noté explicitement) |
+| S4 | secours `TELNET_ON` | ✅ |
+| S5 | fermeture automatique du port SSH | ✅ (durée réduite à 5 min) |
 
 ## Résultats détaillés
 
@@ -139,3 +145,24 @@ Détails : [notes.md](notes.md).
 - N3, second essai : trois pages converties sans échec. Un mot ajouté en bas d'une page a changé la lecture des cinq premières lignes, pourtant identiques au pixel près, dont une nettement moins bien lue.
 - NON confirmé explicitement : bout gomme du stylet, écriture très rapide sans trous, choix Prev du nouveau menu.
 - Sur PC, depuis ce dépôt : binaires reconstruits à l'identique ; menu 38 cas, Notes 14 cas, lanceur 12 cas, convertisseur 35 essais (faux outils macOS), aucun échec.
+
+### S1 à S5 – SSH par clé à la place de telnet (V1.4, 22 et 23/12)
+Détails : [ssh.md](ssh.md).
+- S1 : Dropbear 2026.95 et musl 1.2.4, 64 essais sur 64 en émulation. Installateur : 9 sur 9, redémarrage simulé.
+- S2 : refus de démarrer sans clé autorisée OK. Clé d'hôte créée en 5 min environ (attente du hasard).
+- S2, première connexion coupée : « Timeout before auth », phrase secrète saisie en plus de 60 s. Clé chargée avec `ssh-add` : connexion, commande à distance et `scp -O` OK.
+- S2 : `/etc/passwd` n'a pas de ligne root ; d'après son code, le Dropbear d'origine refuse alors la console interactive. Compte fixé dans Dropbear (`e60.patch`) : console interactive OK sur la liseuse. VALIDÉ.
+- S2 : client sans clé refusé (`Permission denied (publickey)`), constaté quand la clé n'était plus dans l'agent du Mac.
+- S3 : `permarun.sh` (`da896485dd8f4e28f2e022b320857262`) installé par SSH ; après un redémarrage complet, port 22 ouvert, port 23 fermé, clés conservées. VALIDÉ. Affichage du menu non noté explicitement.
+- S4 : premier essai de `TELNET_ON` non concluant (fichier effacé, port 23 fermé, un ou deux redémarrages). Second essai, un seul redémarrage : telnet v4 lancé, port 23 ouvert, fichier effacé. VALIDÉ. Telnet de nouveau absent au redémarrage suivant.
+- S5 : SSH rouvert pour 5 min (`demarrer 5`) ; ensuite, liseuse joignable (ping), ports 22 et 23 fermés. VALIDÉ. Les 60 min entières n'ont pas été attendues.
+- Réglages Samsung relevés : « Wi-Fi auto minut Off » (30 minutes, désactivé depuis), « Mise hors tens. auto » (désactivée), « Program. veille » (30 minutes, non désactivable). Ils peuvent rendre SSH injoignable avant la fin des 60 min ; effet non mesuré.
+
+### USB – Disque parfois absent (22 et 23/12)
+Détails : [usb.md](usb.md).
+- Disque absent à plusieurs branchements avec SSH ou telnet actifs ; SSH d'abord soupçonné.
+- Relevé pendant un échec : `usb_state` = 2 en continu pendant plus de 2 min, donc Mac pris pour un chargeur Samsung. Débranché, rebranché : `usb_state` = 1, disque partagé 10 s plus tard, telnet actif.
+- Source `mod_usb.c` : 600 ms laissées à l'ordinateur ; état 2 = USB coupé jusqu'au débranchement.
+- Deux séries de 5 branchements : 4 sur 5 annoncés sans SSH, 4 sur 5 avec. Petit échantillon. SSH non retenu comme cause.
+- Wi-Fi coupé avant de brancher : semble aider à l'usage, NON prouvé (un branchement a réussi Wi-Fi encore actif).
+- INEXPLIQUÉ : une fois, disque partagé côté liseuse (`usb_state` = 1, `/home` démonté), mais rien côté Mac. Revenu après un redémarrage complet.

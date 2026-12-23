@@ -9,6 +9,8 @@ src/notes_e60/notes_e60
 koreader-port/E60/notes_e60
 src/tsp2ev_notes/tsp2ev_notes
 koreader-port/E60/tsp2ev_notes
+koreader-port/E60/ssh/
+tests/ssh/ajout_hasard
 *.o
 *.elf
 *.bin
@@ -18,6 +20,8 @@ koreader-port/E60/tsp2ev_notes
 *.tar.gz
 *.targz
 *.b64
+# Sources de dropbear et musl, à télécharger (docs/ssh.md)
+src/ssh/*.tar.*
 # Fichiers parasites macOS
 ._*
 .DS_Store

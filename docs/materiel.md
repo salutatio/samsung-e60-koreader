@@ -15,7 +15,7 @@ GPL de Samsung. Les points déduits sont signalés comme tels.
 | Stylet | numériseur Hanwang sur `/dev/ttySAC2` + `/dev/input/s5p_tsp` (char 215,1) |
 | Wi-Fi | module Murata (Broadcom, pilote `dhd`), interface `eth0` |
 | Audio / alimentation | WM8960 / MAX8698 |
-| USB | Samsung `04E8:2053`, « File-backed Storage Gadget » (vu comme disque) |
+| USB | Samsung `04E8:2053`, « File-backed Storage Gadget » (vu comme disque) ; détection du branchement : [usb.md](usb.md) |
 | Horloge | RTC matérielle (`/proc/driver/rtc`, `hwclock`) |
 | Voyant bleu | GPJ1(0), aussi commandé par `/proc/power_led` |
 

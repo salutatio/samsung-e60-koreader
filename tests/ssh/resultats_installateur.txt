@@ -1,0 +1,21 @@
+      ARRET : SSH ne repond pas, rien n'est change. Cable debranche, Wi-Fi allume ?
+      kex_exchange_identification: read: Connection reset by peer
+OK    SSH absent : rien n'est change
+OK    depart : telnet et ssh ouverts
+      ARRET : le lanceur actuel est inattendu (694fe174cfa8f26bfc8c3573ec526d2e), rien n'est change.
+OK    lanceur inattendu : refuse, telnet garde
+      1. Sauvegarde sur le Mac : OK
+      2. Lanceur installe et relu : OK
+      Telnet arrete (port 23 ferme). Retour possible : fichier E60/TELNET_ON puis redemarrage.
+      3. TERMINE. Tu peux faire un redemarrage long.
+OK    installation
+OK    telnet ferme, ssh ouvert
+      Lanceur deja installe.
+      2. Lanceur installe et relu : OK
+      Telnet arrete (port 23 ferme). Retour possible : fichier E60/TELNET_ON puis redemarrage.
+      3. TERMINE. Tu peux faire un redemarrage long.
+OK    second passage sans effet
+OK    demarrage simule : menu lance, ssh oui, telnet non, main rendue tout de suite
+OK    TELNET_ON : telnet revient, menu et ssh aussi
+OK    demarrage simule suivant : telnet absent de nouveau
+9 reussis, 0 en echec

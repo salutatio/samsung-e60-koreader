@@ -38,6 +38,7 @@ préparation de ce dépôt) :
 | `menu_e60` (`src/menu_e60/build.sh`, V1.3, voir [menu.md](menu.md)) | `49dd61a87809f3b659d696346703ac93` |
 | `notes_e60` (`src/notes_e60/build.sh`, V1.3, voir [notes.md](notes.md)) | `3dfe09d0086a3dc295aeb7110a609c48` |
 | `tsp2ev_notes` (`src/tsp2ev_notes/build.sh`, V1.3, voir [stylet.md](stylet.md#variante-tsp2ev_notes-v13)) | `adffa0c999b34b6fabb00f63e3451ca1` |
+| `dropbear` (`src/ssh/build.sh`, V1.4, voir [ssh.md](ssh.md#construire-dropbear)) | `be3bc4c81570bbaf437cbc4334a63d97` |
 
 `src/tsp2ev/build.sh test` compile aussi un test unitaire de la traduction pour le PC
 (attendu : `TEST REUSSI (0 echec(s))`).

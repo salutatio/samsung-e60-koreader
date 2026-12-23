@@ -1,0 +1,110 @@
+--- a/src/common-session.c
++++ b/src/common-session.c
+@@ -649,6 +649,24 @@
+ 		return ses.authstate.pw_shell;
+ 	}
+ }
++/* E60 : /etc/passwd peut etre vide sur la liseuse (et / est en lecture seule).
++ * Un seul compte existe pour ce serveur : root, sans aucun mot de passe utilisable. */
++struct passwd *e60_getpwnam(const char *username) {
++	static struct passwd pw;
++	if (username == NULL || strcmp(username, "root") != 0) {
++		return NULL;
++	}
++	memset(&pw, 0, sizeof(pw));
++	pw.pw_name = "root";
++	pw.pw_passwd = "!!";
++	pw.pw_gecos = "";
++	pw.pw_uid = 0;
++	pw.pw_gid = 0;
++	pw.pw_dir = "/root";
++	pw.pw_shell = "/bin/sh";
++	return &pw;
++}
++
+ void fill_passwd(const char* username) {
+ 	struct passwd *pw = NULL;
+ 	if (ses.authstate.pw_name)
+@@ -660,7 +678,7 @@
+ 	if (ses.authstate.pw_passwd)
+ 		m_free(ses.authstate.pw_passwd);
+ 
+-	pw = getpwnam(username);
++	pw = e60_getpwnam(username);
+ 	if (!pw) {
+ 		return;
+ 	}
+--- a/src/dbutil.c
++++ b/src/dbutil.c
+@@ -403,6 +403,12 @@
+ 		dropbear_exit("signal() error");
+ 	}
+ 
++	/* E60 : le lanceur ignore SIGHUP (nohup) ; les sessions doivent, elles, le
++	 * recevoir, sinon leurs programmes survivraient a la deconnexion. */
++	if (signal(SIGHUP, SIG_DFL) == SIG_ERR) {
++		dropbear_exit("signal() error");
++	}
++
+ 	/* close file descriptors except stdin/stdout/stderr
+ 	 * Need to be sure FDs are closed here to avoid reading files as root */
+ 	for (i = 3; i <= maxfd; i++) {
+--- a/src/session.h
++++ b/src/session.h
+@@ -52,6 +52,7 @@
+ 
+ const char* get_user_shell(void);
+ void fill_passwd(const char* username);
++struct passwd *e60_getpwnam(const char *username);
+ 
+ /* Server */
+ void svr_session(int sock, int childpipe) ATTRIB_NORETURN;
+--- a/src/svr-authpubkey.c
++++ b/src/svr-authpubkey.c
+@@ -598,8 +598,13 @@
+ 		badperm = 1;
+ 		TRACE(("wrong ownership"))
+ 	}
+-	/* check permissions - don't want group or others +w */
+-	if (filestat.st_mode & (S_IWGRP | S_IWOTH)) {
++	/* check permissions - don't want group or others +w.
++	 * E60 : un repertoire de root avec le bit collant (/tmp, 1777) est admis comme
++	 * parent : personne d'autre ne peut y renommer ou supprimer un element de root.
++	 * Les elements situes dessous restent verifies normalement. */
++	if ((filestat.st_mode & (S_IWGRP | S_IWOTH))
++			&& !(S_ISDIR(filestat.st_mode) && (filestat.st_mode & S_ISVTX)
++				&& filestat.st_uid == 0)) {
+ 		badperm = 1;
+ 		TRACE(("wrong perms"))
+ 	}
+--- a/src/svr-chansession.c
++++ b/src/svr-chansession.c
+@@ -624,7 +624,7 @@
+ 		dropbear_exit("Out of memory"); /* TODO disconnect */
+ 	}
+ 
+-	pw = getpwnam(ses.authstate.pw_name);
++	pw = e60_getpwnam(ses.authstate.pw_name);
+ 	if (!pw)
+ 		dropbear_exit("getpwnam failed after succeeding previously");
+ 	pty_setowner(pw, chansess->tty);
+--- a/src/loginrec.c
++++ b/src/loginrec.c
+@@ -156,6 +156,7 @@
+ #include "includes.h"
+ #include "loginrec.h"
+ #include "dbutil.h"
++#include "session.h"
+ #include "atomicio.h"
+ 
+ /**
+@@ -267,7 +268,8 @@
+ 
+ 	if (username) {
+ 		strlcpy(li->username, username, sizeof(li->username));
+-		pw = getpwnam(li->username);
++		/* E60 : meme compte fixe que pour la connexion (voir common-session.c) */
++		pw = e60_getpwnam(li->username);
+ 		if (pw == NULL)
+ 			dropbear_exit("login_init_entry: Cannot find user \"%s\"",
+ 					li->username);

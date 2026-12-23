@@ -1,0 +1,26 @@
+--- a/arch/arm/mach-realview/core.c
++++ b/arch/arm/mach-realview/core.c
+@@ -127,6 +127,14 @@
+ 	return platform_device_register(&realview_flash_device);
+ }
+ 
++#include <linux/phy.h>
++#include <linux/smsc911x.h>
++static struct smsc911x_platform_config realview_smsc911x_cfg = {
++	.flags		= SMSC911X_USE_32BIT,
++	.irq_polarity	= SMSC911X_IRQ_POLARITY_ACTIVE_HIGH,
++	.irq_type	= SMSC911X_IRQ_TYPE_PUSH_PULL,
++	.phy_interface	= PHY_INTERFACE_MODE_MII,
++};
+ static struct smc911x_platdata realview_smc911x_platdata = {
+ 	.flags		= SMC911X_USE_32BIT,
+ 	.irq_flags	= IRQF_SHARED,
+@@ -147,6 +155,8 @@
+ 	if (strcmp(realview_eth_device.name, "smc911x") == 0)
+ 		realview_eth_device.dev.platform_data = &realview_smc911x_platdata;
+ 
++	realview_eth_device.name = "smsc911x";
++	realview_eth_device.dev.platform_data = &realview_smsc911x_cfg;
+ 	return platform_device_register(&realview_eth_device);
+ }
+ 

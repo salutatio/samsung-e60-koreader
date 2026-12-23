@@ -48,6 +48,7 @@ Aperçus générés en simulation (image exacte écrite dans le framebuffer, con
 | `koreader-port/E60/lancer_notes.sh`, `notes_e60`, `tsp2ev_notes` | `/home/E60/` | Notes, facultatif ([notes.md](notes.md)) |
 | `scripts/Custom/customrun_menu_test.sh` | `/home/Custom/customrun.sh` | **phase 1** : essai unique (telnet + menu, une seule fois) |
 | `scripts/phase2/permarun.sh` | `/home/Custom/permarun.sh` | **phase 2** : menu à chaque démarrage |
+| `scripts/ssh/permarun.sh` | `/home/Custom/permarun.sh` | V1.4 : menu **et SSH** à chaque démarrage, remplace le précédent ([ssh.md](ssh.md)) |
 | `tests/menu/` | — | simulation sur PC (`simulation.sh`, `fb2png.py`, résultats) |
 
 `tsp2ev` (V0) est aussi nécessaire : `menu_demarrage.sh` s'en sert pour vérifier l'état
@@ -129,6 +130,18 @@ réseau domestique de confiance).
 
 État : la phase 2 est **installée et validée** sur la liseuse de test (22 décembre 2026).
 
+### Menu et SSH (V1.4, facultatif)
+
+`scripts/ssh/permarun.sh` (md5 `da896485dd8f4e28f2e022b320857262`) remplace le fichier de la phase 2. Il
+lance le menu de la même façon, puis SSH, sans telnet. Il s'installe par `scripts/ssh/installer.sh`, une
+fois SSH validé ([ssh.md](ssh.md#8-rendre-ssh-permanent-et-retirer-telnet)). C'est lui qui figure dans
+`MD5SUMS` : avec le fichier de la phase 2, `md5sum -c` signale `Custom/permarun.sh` comme différent,
+ce qui est normal.
+
+État : installé sur la liseuse, SSH présent et telnet absent après redémarrage. L'affichage du menu avec
+ce fichier n'a pas été noté explicitement ; en émulation, il lance bien le script du menu (factice).
+`MENU_OFF` n'arrête pas SSH (pour SSH : `E60/SSH_OFF`).
+
 ### Passer à la version à trois choix (V1.3)
 
 Remplacer `E60/menu_e60` et `E60/menu_demarrage.sh`, puis ajouter les fichiers de Notes
@@ -139,7 +152,7 @@ l'ancien et du nouveau fonctionne aussi, avec deux choix seulement.
 
 - **Désactiver sans rien supprimer** : créer le fichier vide `E60/MENU_OFF` sur le disque
   USB (le supprimer pour réactiver). Le menu sort alors immédiatement sans rien toucher.
-- **Désinstaller la phase 2** : supprimer `Custom/permarun.sh`.
+- **Désinstaller la phase 2** : supprimer `Custom/permarun.sh` (SSH ne démarre alors plus non plus).
 - Facultatif : supprimer `E60/menu_e60`, `E60/menu_demarrage.sh`, `E60/menu.log`,
   `E60/mainapp.env`. L'ancien lancement depuis telnet reste possible.
 
@@ -211,7 +224,8 @@ Vus une seule fois chacun, à surveiller :
 - **Disque USB absent.** Pendant un démarrage avec le menu et telnet, le disque de la liseuse
   n'est pas apparu sur l'ordinateur. Il est revenu après désactivation du menu (`E60/MENU_OFF`)
   et un redémarrage complet. Cause très probable, reproduite et corrigée depuis : `telnet.sh`
-  (v3), lancé depuis `/home`, empêchait de le démonter ([telnet.md](telnet.md)).
+  (v3), lancé depuis `/home`, empêchait de le démonter ([telnet.md](telnet.md)). Un
+  disque absent peut aussi avoir d'autres causes : voir [usb.md](usb.md).
 
 ## Construction de `menu_e60` et police
 

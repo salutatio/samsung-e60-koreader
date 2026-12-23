@@ -1,0 +1,97 @@
+noyau : 2.6.29.4 | Processor	: ARMv7 Processor rev 0 (v7l)
+OK    cle absente : refus de demarrer
+OK    cle privee deposee par erreur : refusee
+OK    cle non ed25519 : refusee
+OK    authorized_keys invalide : refus de demarrer
+OK    cle-ajouter (fichier CRLF) : meme empreinte que ssh-keygen  [SHA256:...]
+OK    SSH_OFF : non lance
+OK    binaire abime : non lance
+OK    le lanceur rend la main tout de suite  [0.0 s]
+OK    hasard insuffisant : la creation de la cle d'hote ATTEND
+OK    cle d'hote creee ensuite, serveur ouvert
+=== ssh.sh v1
+Thu Jan  1 00:00:29 UTC 1970 demarrage, duree 60 min (0 = jusqu'a l'extinction)
+Thu Jan  1 00:00:30 UTC 1970 premiere utilisation : attente du hasard du noyau (10 min au plus ; appuyer sur les boutons aide)
+Thu Jan  1 00:00:36 UTC 1970 cle d'hote creee
+Thu Jan  1 00:00:36 UTC 1970 empreinte de la cle d'hote : SHA256:...
+Thu Jan  1 00:00:36 UTC 1970 1 cle(s) autorisee(s)
+[970] Jan 01 00:00:36 Not backgrounding
+Thu Jan  1 00:00:36 UTC 1970 dropbear lance, pid 970, port 22
+/root/ssh_e60:
+drwxr-xr-x    2 0        0             512 Jan  1 00:00 .
+drwxr-xr-x    3 0        0             512 Jan  1 00:00 ..
+-rwxr-xr-x    1 0        0              86 Jan  1 00:00 authorized_keys
+-rwxr-xr-x    1 0        0              83 Jan  1 00:00 cle_hote
+-rwxr-xr-x    1 0        0              64 Jan  1 00:00 graine
+
+/tmp/e60_ssh/auth:
+drwx------    2 0        0              60 Jan  1 00:00 .
+drwx------    4 0        0             160 Jan  1 00:00 ..
+-rw-------    1 0        0              86 Jan  1 00:00 authorized_keys
+OK    connexion par cle + commande distante + code de sortie  [bonjour 0 /root /sbin:/usr/sbin:/bin:/usr/bin:/usr/local/bin:/tmp/e60_ssh/bin Warning: Permanently added 'e60' (ED25519) to the list of known hosts.]
+OK    empreinte d'hote affichee par la liseuse = vue par le client  [SHA256:...]
+OK    cle inconnue refusee
+OK    cle RSA refusee
+OK    autre utilisateur refuse
+OK    mot de passe refuse (methode non proposee)
+OK    algorithmes negocies  [algorithm: sntrup761x25519-sha512@openssh.com; host key algorithm: ssh-ed25519; server->client cipher: chacha20-poly1305@openssh.com]
+NON ESSAYE : le client d'ici ne connait pas mlkem768x25519-sha256
+NON ESSAYE : le client d'ici ne connait pas sntrup761x25519-sha512
+OK    echange de cles sntrup761x25519-sha512@openssh.com
+OK    echange de cles curve25519-sha256
+OK    chiffrement chacha20-poly1305@openssh.com
+OK    chiffrement aes128-ctr
+OK    chiffrement aes256-ctr
+OK    /etc/passwd sans ligne root
+OK    /etc/passwd vide : session interactive avec pty  [/dev/pts/0 24 80]
+OK    /etc/passwd vide, pty : cle inconnue refusee
+OK    /etc/passwd vide, pty : autre utilisateur refuse
+OK    /etc/passwd vide : shell sans pty (ssh -T)
+OK    /etc/passwd avec root : session interactive avec pty  [/dev/pts/0 24 80]
+OK    scp -O vers la liseuse, 5 Mo, md5  [3.5 s ]
+OK    scp -O depuis la liseuse, 5 Mo, md5  [1.1 s]
+OK    scp SANS -O (SFTP) : echoue, comme prevu  [scp: Connection closed]
+OK    redirection locale -L refusee  [channel 1: open failed: unknown channel type:]
+OK    redirection distante -R refusee
+OK    ajout d'une 2e cle : effet immediat, les deux marchent
+OK    ajout en double : sans effet
+OK    retrait de la 1re cle depuis une session de la 2e
+OK    ... la session deja ouverte avec la cle retiree continue
+OK    retrait de la derniere cle : refuse
+OK    script lance deux fois : un seul service
+OK    deux « service » concurrents : un seul reste
+OK    aucun descripteur, repertoire courant, executable ni projection dans /home  [tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN]
+OK    umount /home possible avec SSH et une session ouverte
+OK    ... et SSH marche toujours sans /home
+OK    deconnexion brutale : le programme de la session s'arrete
+OK    arret : port ferme, session ouverte intacte
+OK    relance sans /home (copie de /tmp), meme cle d'hote
+OK    duree 1 min : nouvelles connexions refusees ensuite  [SSH : port 22 ouvert, encore 1 min]
+OK    duree 1 min : la session deja ouverte continue
+OK    fichier DUREE « 90 » -> 90
+OK    fichier DUREE « abc » -> 60
+OK    fichier DUREE « 010 » -> 10
+OK    fichier DUREE « 0 » -> 0
+OK    fichier DUREE « 99999 » -> 60
+OK    sans DUREE : 60 min
+OK    dropbear tue : relance automatiquement
+OK    port 22 deja pris : dit clairement
+OK    customrun.sh : telnet ET ssh
+OK    arreter_telnet hors SSH : refuse
+OK    arreter_telnet sans voie de retour installee : refuse
+OK    arreter_telnet : port 23 ferme et reste ferme, ssh marche  [Telnet arrete (port 23 ferme). Retour possible : fichier E60/TELNET_ON puis redemarrage.]
+OK    permarun.sh : ssh sans telnet
+OK    TELNET_ON : telnet revient, fichier efface
+OK    umount /home possible avec telnet + ssh
+--- journal final ---
+=== ssh.sh v1
+Thu Jan  1 00:03:36 UTC 1970 demarrage, duree 60 min (0 = jusqu'a l'extinction)
+Thu Jan  1 00:03:37 UTC 1970 empreinte de la cle d'hote : SHA256:...
+Thu Jan  1 00:03:37 UTC 1970 2 cle(s) autorisee(s)
+[2367] Jan 01 00:03:37 Not backgrounding
+Thu Jan  1 00:03:37 UTC 1970 dropbear lance, pid 2367, port 22
+[2374] Jan 01 00:03:37 Child connection from 10.0.2.2:53408
+[2374] Jan 01 00:03:38 Pubkey auth succeeded for 'root' with ssh-ed25519 key SHA256:... from 10.0.2.2:53408
+[2374] Jan 01 00:03:38 Exit (root) from <10.0.2.2:53408>: Disconnect received
+OK    /root en droits 777 : connexion par cle OK quand meme  [-rwxrwxrwx]
+64 reussis, 0 en echec

@@ -4,7 +4,7 @@
 aeb17b55dd635a549a9db1c381ad48d0  E60/lancer_notes.sh
 3dfe09d0086a3dc295aeb7110a609c48  E60/notes_e60
 adffa0c999b34b6fabb00f63e3451ca1  E60/tsp2ev_notes
-092e8397b546e42a89d72afec0cb427d  Custom/permarun.sh
+da896485dd8f4e28f2e022b320857262  Custom/permarun.sh
 7024f98d89126360b655243fe1f6eb9e  E60/tsp2ev
 159948aca67a6c0a6cc8166da99109b9  E60/test_e60.lua
 00ede63cd196ff9664ab902562f0e722  E60/test_stylet.sh
@@ -13,3 +13,6 @@ b19482c17bdfc685ef4f844309320f47  koreader/frontend/device.lua
 938c0f40b928b6ccbf0b1357a6277eae  koreader/frontend/device/samsunge60/device.lua
 be469a16b463e4485312c31ee5693422  koreader/frontend/device/samsunge60/event_map.lua
 6c118cc5fed164dc7d5a36bc4fb193cf  Custom/telnet.sh
+76533a00fcf1f37a1b0a30a926626b1c  E60/ssh.sh
+be3bc4c81570bbaf437cbc4334a63d97  E60/ssh/dropbear
+2ea90eb680f9854d709fd876b744691f  E60/arreter_telnet.sh
