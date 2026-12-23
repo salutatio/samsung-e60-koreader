@@ -1,5 +1,7 @@
 # Écran : framebuffer `s3c_epd`
 
+*English version: [en/ecran.md](en/ecran.md)*
+
 ## Caractéristiques mesurées (`epdtest info`)
 
 - `/dev/fb0`, id `s3c_epd`, 600x800, **4 bits/pixel**, `line_length` 300 octets,

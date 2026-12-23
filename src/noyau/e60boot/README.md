@@ -1,7 +1,7 @@
 # e60boot v0.5 : un « second boot » (façon kexec) pour le Samsung E60
 
-> **EXPÉRIMENTAL, à vos risques.** La v0.5 a démarré un second noyau depuis la RAM **une seule
-> fois** (K6c, 22 décembre 2026) ; l'essai n'a pas encore été répété. Auparavant, la v0.3 avait
+> **EXPÉRIMENTAL, à vos risques.** La v0.5 a démarré un second noyau depuis la RAM **deux
+> fois sur deux** (K6c, 22 décembre 2026), ce qui reste un petit échantillon. Auparavant, la v0.3 avait
 > **figé la liseuse** (retrait de la batterie nécessaire). Un blocage reste possible.
 > Lire [docs/noyau.md](../../../docs/noyau.md) avant toute utilisation : la procédure complète
 > s'y trouve.

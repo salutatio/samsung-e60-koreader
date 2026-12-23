@@ -1,5 +1,7 @@
 # Boutons de la Samsung E60 (SNE-60K)
 
+*English version: [en/boutons.md](en/boutons.md)*
+
 Relevé le 21/12/2026 par `hexdump /dev/input/event0` (console telnet, firmware 1002.0 + mod bohwaz).
 
 - Périphérique : `/dev/input/event0` — `s3c-keypad` (evdev standard)

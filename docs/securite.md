@@ -1,5 +1,7 @@
 # Règles de sécurité
 
+*English version: [en/securite.md](en/securite.md)*
+
 Règles suivies pendant tout le projet. Elles viennent soit de la lecture des pilotes,
 soit d'incidents réels (signalés).
 

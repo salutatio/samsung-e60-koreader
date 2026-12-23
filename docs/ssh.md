@@ -1,5 +1,7 @@
 # Accès SSH par clé (V1.4)
 
+*English version: [en/ssh.md](en/ssh.md)*
+
 Remplace la console telnet, qui n'a pas de mot de passe. Le serveur est
 [Dropbear](https://matt.ucc.asn.au/dropbear/dropbear.html) 2026.95, compilé en statique avec
 [musl](https://musl.libc.org/) 1.2.4. Rien n'est flashé : tout est dans `/home`, plus un petit

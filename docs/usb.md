@@ -1,5 +1,7 @@
 # Branchement USB
 
+*English version: [en/usb.md](en/usb.md)*
+
 La mémoire interne (`/home`) apparaît sur l'ordinateur comme un disque, « NO NAME ». Il arrive qu'il
 n'apparaisse pas, par exemple quand la liseuse a pris l'ordinateur pour un chargeur.
 

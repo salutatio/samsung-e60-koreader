@@ -1,5 +1,7 @@
 # Portage KOReader : fichiers, installation, lancement
 
+*English version: [en/koreader.md](en/koreader.md)*
+
 ## Principe
 
 - Paquet officiel **KOReader `kindle-legacy` v2026.07.1**, utilisé **tel quel** (binaires
@@ -57,7 +59,7 @@ préparation de ce dépôt) :
    `tsp2ev` compilé dans `E60/`.
 5. **Vérifier** : copier `MD5SUMS` à la racine du disque et lancer `md5sum -c MD5SUMS`
    (Linux) depuis cette racine. Sur macOS : `md5 -r <fichier>` et comparer. Toutes les
-   lignes doivent être « OK ».
+   lignes des fichiers installés doivent être « OK » (exceptions : voir le [README](../README.fr.md#installation-résumé)).
 6. Éjecter proprement, redémarrer, activer le Wi-Fi, se connecter en telnet
    ([telnet.md](telnet.md)).
 

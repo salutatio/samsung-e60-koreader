@@ -1,177 +1,190 @@
-# KOReader sur Samsung E60 (SNE-60K, 2010) — V1.4
+# KOReader on the Samsung E60 (SNE-60K, 2010) — V1.4.1
 
-Portage **non officiel** de [KOReader](https://github.com/koreader/koreader) sur la liseuse
-Samsung E60 (modèle SNE-60K, 2010), **sans soudure, sans ouvrir l'appareil et sans flasher
-de firmware** : tout passe par la mémoire interne accessible en USB et par un script
-lancé au démarrage.
+*Version française : [README.fr.md](README.fr.md)*
 
-> **Version V1.4** : un accès **SSH par clé** remplace la console telnet sans mot de passe
-> ([docs/ssh.md](docs/ssh.md)). Facultatif : KOReader et Notes n'en ont pas besoin.
+**Unofficial** port of [KOReader](https://github.com/koreader/koreader) to the Samsung E60
+e-reader (model SNE-60K, 2010), **with no soldering, without opening the device and without
+flashing any firmware**: everything goes through the internal memory, accessible over USB, and a
+script run at startup.
+
+> **Version V1.4.1**: only adds the English documentation; the programs and scripts are those of V1.4.
 >
-> Au démarrage, un menu propose **KOReader** (bouton Page suivante),
-> l'**interface Samsung** (bouton Page précédente, ou automatiquement après 10 s) ou
-> **Notes** (bouton Entrée) : écriture et dessin au stylet, pages enregistrées sur la liseuse,
-> puis converties en texte, Word et PDF sur Mac, sans connexion ([docs/notes.md](docs/notes.md)).
-> Plus besoin de telnet. En quittant KOReader ou Notes, l'on revient à l'interface Samsung.
+> **Language**: the scripts, the boot menu and the messages shown on the device are **in French**.
+> The English documentation quotes them as they appear and gives their meaning.
 >
-> **Expérimental** : un **second noyau** a été démarré depuis la mémoire vive, sans rien
-> flasher ([docs/noyau.md](docs/noyau.md)). Réussi 2 fois sur 2 à ce jour ; inutile pour KOReader.
+> **Version V1.4**: **key-based SSH** access replaces the passwordless telnet console
+> ([docs/en/ssh.md](docs/en/ssh.md)). Optional: KOReader and Notes do not need it.
+>
+> At startup, a menu offers **KOReader** (Next button), the
+> **Samsung interface** (Prev button, or automatically after 10 s) or
+> **Notes** (Enter button): writing and drawing with the stylus, pages saved on the e-reader,
+> then converted to text, Word and PDF on a Mac, offline ([docs/en/notes.md](docs/en/notes.md)).
+> Telnet is no longer needed. Exiting KOReader or Notes returns to the Samsung interface.
+>
+> **Experimental**: a **second kernel** has been started from RAM, without flashing
+> anything ([docs/en/noyau.md](docs/en/noyau.md)). Succeeded 2 times out of 2 to date; not needed for KOReader.
 
 <p align="center">
-<img src="docs/photos/menu_trois_choix.jpg" alt="Menu de démarrage à trois choix, photo de l'écran" width="320">
-<img src="docs/photos/lancement_koreader.jpg" alt="Lancement de KOReader depuis le menu" width="320">
+<img src="docs/photos/menu_trois_choix.jpg" alt="Boot menu with three choices, photo of the screen" width="320">
+<img src="docs/photos/lancement_koreader.jpg" alt="KOReader starting from the menu" width="320">
 </p>
 
-## Objectif
+## Goal
 
-Donner une seconde vie à une liseuse de 2010 (Linux 2.6.29.4, 256 Mo de RAM, écran e-ink
-600x800 en 16 niveaux de gris, stylet Hanwang) en y faisant tourner un lecteur moderne,
-tout en gardant intact le logiciel Samsung d'origine (« MainApp »).
+Give a second life to a 2010 e-reader (Linux 2.6.29.4, 256 MB of RAM, 600x800 e-ink screen with
+16 gray levels, Hanwang stylus) by running a modern reader on it, while keeping the original
+Samsung software ("MainApp") intact.
 
-## État (V1.4)
+## Status (V1.4)
 
-| Fonction | État |
+| Feature | Status |
 |---|---|
-| **Menu de démarrage « KOReader, Samsung ou Notes »**, sans telnet ([docs/menu.md](docs/menu.md)) | ✅ permanent ; KOReader et Notes validés avec ce menu, Prev et délai validés avec le précédent |
-| **Notes** : écriture, tailles, gomme à l'écran, annuler, pages ([docs/notes.md](docs/notes.md)) | ✅ ; bout gomme du stylet et écriture très rapide pas encore confirmés |
-| Conversion des notes en txt, docx et pdf sur Mac, hors ligne ([docs/notes.md](docs/notes.md#conversion-sur-mac)) | ✅ sur un Mac ; texte à relire (7,7 % d'erreurs sur une seule page de 78 caractères) |
-| Écran (pilote `s3c_epd`, rafraîchissements complets et partiels) | ✅ |
-| Boutons (pavé directionnel, OK, Retour, Menu, Accueil, pages, volume) | ✅ |
-| Stylet dans KOReader (toucher, glisser, appui long) via `tsp2ev` | ✅ |
-| Quitter KOReader → retour à l'interface Samsung | ✅ |
-| Date et heure système (horloge RTC corrigée) | ✅ |
-| **SSH** par clé, sans mot de passe : commandes, console, `scp -O` ([docs/ssh.md](docs/ssh.md)) | ✅ ; port fermé automatiquement (vérifié avec une durée de 5 min) |
-| Telnet retiré du démarrage, avec retour possible par USB ([docs/ssh.md](docs/ssh.md#si-ssh-ne-répond-plus--deux-secours-par-usb)) | ✅ |
-| Démarrage d'un second noyau, **expérimental** ([docs/noyau.md](docs/noyau.md)) | 🧪 2 démarrages réussis sur 2 avec `e60boot` v0.5 |
+| **Boot menu "KOReader, Samsung or Notes"**, without telnet ([docs/en/menu.md](docs/en/menu.md)) | ✅ permanent; KOReader and Notes validated with this menu, Prev and timeout validated with the previous one |
+| **Notes**: writing, sizes, on-screen eraser, undo, pages ([docs/en/notes.md](docs/en/notes.md)) | ✅; eraser end of the stylus and very fast writing not confirmed yet |
+| Conversion of notes to txt, docx and pdf on a Mac, offline ([docs/en/notes.md](docs/en/notes.md#conversion-on-a-mac)) | ✅ on one Mac; text to be proofread (7.7% errors on a single 78-character page) |
+| Screen (`s3c_epd` driver, full and partial refreshes) | ✅ |
+| Buttons (D-pad, OK, Back, Menu, Home, pages, volume) | ✅ |
+| Stylus in KOReader (tap, swipe, long press) through `tsp2ev` | ✅ |
+| Exit KOReader → back to the Samsung interface | ✅ |
+| System date and time (RTC clock corrected) | ✅ |
+| Key-based, passwordless **SSH**: commands, console, `scp -O` ([docs/en/ssh.md](docs/en/ssh.md)) | ✅; port closed automatically (verified with a duration of 5 min) |
+| Telnet removed from startup, can be brought back over USB ([docs/en/ssh.md](docs/en/ssh.md#if-ssh-no-longer-responds-two-fallbacks-over-usb)) | ✅ |
+| Starting a second kernel, **experimental** ([docs/en/noyau.md](docs/en/noyau.md)) | 🧪 2 successful starts out of 2 with `e60boot` v0.5 |
 
-**Limites connues de la V1.4**
+**Known limitations of V1.4**
 
-- Le menu apparaît une dizaine de secondes **après** l'écran d'accueil Samsung (il attend
-  que l'interface Samsung soit dans un état sûr avant de l'arrêter), soit environ 12 s.
-- Le menu n'apparaît qu'après une **extinction complète** (appui long), pas au réveil d'une
-  simple mise en veille (appui court).
-- Le **Wi-Fi est coupé** pendant KOReader et Notes (nécessaire pour libérer le stylet, voir
-  [docs/stylet.md](docs/stylet.md)) ; il faut le réactiver dans l'interface Samsung ensuite.
-- Pas de mise en veille (le bouton marche/arrêt est neutralisé dans KOReader), pas
-  d'indication de batterie.
-- La gomme du stylet n'est pas utilisée dans KOReader.
-- Notes : l'écran suit l'écriture avec un léger retard, et la reconnaissance sur Mac varie d'une
-  lecture à l'autre ([docs/notes.md](docs/notes.md#qualité-de-la-reconnaissance)).
-- SSH : accès root complet dès que la clé est acceptée ; pas de SFTP (`scp -O` obligatoire) ;
-  injoignable quand le Wi-Fi est coupé, y compris par les réglages automatiques de l'interface Samsung.
-- USB : le disque n'apparaît pas à chaque branchement ([docs/usb.md](docs/usb.md)).
+- The menu appears about ten seconds **after** the Samsung home screen (it waits
+  for the Samsung interface to be in a safe state before stopping it), i.e. about 12 s.
+- The menu only appears after a **complete power-off** (long press), not when waking from
+  simple sleep (short press).
+- **Wi-Fi is turned off** during KOReader and Notes (needed to free the stylus, see
+  [docs/en/stylet.md](docs/en/stylet.md)); it must be turned back on in the Samsung interface afterwards.
+- No sleep (the power button is neutralized in KOReader), no
+  battery indication.
+- The stylus eraser is not used in KOReader.
+- Notes: the screen follows the writing with a slight delay, and recognition on the Mac varies from
+  one reading to the next ([docs/en/notes.md](docs/en/notes.md#recognition-quality)).
+- SSH: full root access as soon as the key is accepted; no SFTP (`scp -O` mandatory);
+  unreachable when Wi-Fi is off, including through the automatic settings of the Samsung interface.
+- USB: the disk does not appear at every connection ([docs/en/usb.md](docs/en/usb.md)).
 
-**Problèmes ouverts, non expliqués** (vus une fois chacun, détails dans
-[docs/menu.md](docs/menu.md#problèmes-ouverts-non-expliqués) et
-[docs/usb.md](docs/usb.md#ce-qui-reste-incertain))
+**Open, unexplained problems** (seen once each, details in
+[docs/en/menu.md](docs/en/menu.md#open-unexplained-problems) and
+[docs/en/usb.md](docs/en/usb.md#what-remains-uncertain))
 
-- Un démarrage est resté bloqué sur la barre de progression Samsung pleine ; un appui long a
-  suffi pour redémarrer normalement. Cause inconnue.
-- La liseuse partageait son disque USB, mais le Mac ne le voyait pas. Revenu après un redémarrage
-  complet.
+- One startup stayed stuck on the full Samsung progress bar; a long press was
+  enough to restart normally. Cause unknown.
+- The e-reader was sharing its USB disk, but the Mac did not see it. It came back after a full
+  restart.
 
-## Contenu du dépôt
+## Repository contents
+
+`docs/` is the **French reference** documentation; `docs/en/` is its **English** version, with the
+same file names.
 
 ```
-README.md            ce document
-LICENSE              AGPL-3.0 (texte complet)
-MD5SUMS              empreintes des fichiers installés sur la liseuse (chemins relatifs à /home)
-docs/                documentation détaillée (matériel, écran, boutons, stylet, KOReader,
-                     menu de démarrage, Notes, SSH, telnet, USB, date, noyau, journal des tests, sécurité)
-docs/images/         aperçus simulés (menu, Notes)
-docs/photos/         photos de la liseuse (menu, KOReader, retour Samsung, second noyau)
-src/epdtest/         outil de test de l'écran (C sans libc) + build.sh
-src/tsp2ev/          pont stylet -> événements input (C sans libc) + build.sh
-src/notes_e60/       programme Notes (C sans libc, police DejaVu intégrée)
-src/tsp2ev_notes/    variante de tsp2ev pour Notes (bout gomme du stylet)
-src/menu_e60/        programme du menu de démarrage (C sans libc, police DejaVu intégrée)
-src/ssh/             serveur SSH : correctif, options et construction de dropbear (sources à
-                     télécharger, voir docs/ssh.md)
-src/noyau/           EXPÉRIMENTAL : modules noyau e60_k3 et e60boot, tests sur PC (GPL-2.0)
-koreader-port/       fichiers à copier dans /home de la liseuse (mêmes chemins) :
-  E60/               lanceurs de KOReader et de Notes, script du menu, ssh.sh, scripts de test
-  koreader/          fichiers ajoutés/modifiés dans KOReader
-  patches/           le correctif de frontend/device.lua sous forme de diff
-scripts/Custom/      scripts exécutés au démarrage (mod « bohwaz » du firmware) :
-                     telnet (customrun.sh), essai unique du menu (customrun_menu_test.sh),
-                     telnet et SSH (customrun_ssh.sh)
-scripts/phase2/      permarun.sh : menu à chaque démarrage (installation permanente)
-scripts/ssh/         permarun.sh : menu et SSH à chaque démarrage, sans telnet ;
-                     arreter_telnet.sh, et installer.sh à lancer sur le Mac
-tools/traits2png.py  rend une page de Notes en PNG haute définition (Python 3)
-tools/convertir_notes_mac/  convertisseur pour Mac : txt, docx, pdf
-tests/menu/          simulation du démarrage avec menu sur PC (qemu-arm + BusyBox)
-tests/notes/         essais de Notes et de son lanceur sur PC
-tests/notes_mac/     essais du convertisseur sans Mac (faux outils macOS)
-tests/ssh/           essais de SSH et de son installateur sous un noyau 2.6.29.4 émulé
+README.md            this document
+README.fr.md         French version of this document (reference)
+LICENSE              AGPL-3.0 (full text)
+MD5SUMS              checksums of the files installed on the e-reader (paths relative to /home)
+docs/                detailed documentation, French reference (hardware, screen, buttons, stylus,
+                     KOReader, boot menu, Notes, SSH, telnet, USB, date, kernel, test log, safety)
+docs/en/             the same documentation in English (test log: summary only)
+docs/images/         simulated previews (menu, Notes)
+docs/photos/         photos of the e-reader (menu, KOReader, return to Samsung, second kernel)
+src/epdtest/         screen test tool (C without libc) + build.sh
+src/tsp2ev/          stylus -> input events bridge (C without libc) + build.sh
+src/notes_e60/       Notes program (C without libc, built-in DejaVu font)
+src/tsp2ev_notes/    variant of tsp2ev for Notes (eraser end of the stylus)
+src/menu_e60/        boot menu program (C without libc, built-in DejaVu font)
+src/ssh/             SSH server: patch, options and build of dropbear (sources to be
+                     downloaded, see docs/en/ssh.md)
+src/noyau/           EXPERIMENTAL: kernel modules e60_k3 and e60boot, tests on PC (GPL-2.0)
+koreader-port/       files to copy into /home on the e-reader (same paths):
+  E60/               KOReader and Notes launchers, menu script, ssh.sh, test scripts
+  koreader/          files added/modified in KOReader
+  patches/           the frontend/device.lua patch as a diff
+scripts/Custom/      scripts run at startup ("bohwaz" firmware mod):
+                     telnet (customrun.sh), one-time test of the menu (customrun_menu_test.sh),
+                     telnet and SSH (customrun_ssh.sh)
+scripts/phase2/      permarun.sh: menu at every startup (permanent installation)
+scripts/ssh/         permarun.sh: menu and SSH at every startup, without telnet;
+                     arreter_telnet.sh, and installer.sh to be run on the Mac
+tools/traits2png.py  renders a Notes page as a high-definition PNG (Python 3)
+tools/convertir_notes_mac/  converter for Mac: txt, docx, pdf
+tests/menu/          simulation of startup with the menu on a PC (qemu-arm + BusyBox)
+tests/notes/         tests of Notes and its launcher on a PC
+tests/notes_mac/     tests of the converter without a Mac (fake macOS tools)
+tests/ssh/           tests of SSH and its installer under an emulated 2.6.29.4 kernel
 ```
 
-Aucun binaire n'est fourni : `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes` et
-`dropbear` se reconstruisent avec leur `build.sh` (empreintes attendues dans
-[docs/koreader.md](docs/koreader.md#empreintes-des-binaires), [docs/menu.md](docs/menu.md),
-[docs/notes.md](docs/notes.md#installation) et [docs/ssh.md](docs/ssh.md#construire-dropbear)).
-Les modules de `src/noyau/` ne sont pas fournis compilés non plus.
-Ni le paquet KOReader, ni les binaires ou firmwares Samsung ne sont inclus.
+No binary is provided: `epdtest`, `tsp2ev`, `menu_e60`, `notes_e60`, `tsp2ev_notes` and
+`dropbear` can be rebuilt with their `build.sh` (expected checksums in
+[docs/en/koreader.md](docs/en/koreader.md#binary-checksums), [docs/en/menu.md](docs/en/menu.md),
+[docs/en/notes.md](docs/en/notes.md#installation) and [docs/en/ssh.md](docs/en/ssh.md#building-dropbear)).
+The modules in `src/noyau/` are not provided compiled either.
+Neither the KOReader package nor the Samsung binaries or firmware are included.
 
-## Prérequis
+## Requirements
 
-- Une Samsung E60 dont le firmware exécute `/home/Custom/customrun.sh` au démarrage
-  (firmware 1002.0 avec la modification « bohwaz », voir [docs/telnet.md](docs/telnet.md)).
-- Un ordinateur avec un compilateur croisé `arm-linux-gnueabi-gcc` (pour `tsp2ev`,
-  `menu_e60`, `notes_e60`, `tsp2ev_notes` et `dropbear`).
-- Le paquet officiel **KOReader `kindle-legacy`** (testé : v2026.07.1), téléchargé depuis
-  la page *Releases* de KOReader.
-- Pour la console (SSH ou telnet, facultative depuis la V1) : un réseau Wi-Fi domestique de
-  confiance. Telnet n'a **pas de mot de passe** ; il ne sert plus qu'à installer SSH et en secours.
+- A Samsung E60 whose firmware runs `/home/Custom/customrun.sh` at startup
+  (firmware 1002.0 with the "bohwaz" modification, see [docs/en/telnet.md](docs/en/telnet.md)).
+- A computer with an `arm-linux-gnueabi-gcc` cross compiler (for `tsp2ev`,
+  `menu_e60`, `notes_e60`, `tsp2ev_notes` and `dropbear`).
+- The official **KOReader `kindle-legacy`** package (tested: v2026.07.1), downloaded from
+  the KOReader *Releases* page.
+- For the console (SSH or telnet, optional since V1): a trusted home Wi-Fi
+  network. Telnet has **no password**; it is now only used to install SSH and as a fallback.
 
-## Installation (résumé)
+## Installation (summary)
 
-Détails : [docs/koreader.md](docs/koreader.md).
+Details: [docs/en/koreader.md](docs/en/koreader.md).
 
-1. Brancher la liseuse en USB, Wi-Fi coupé : la mémoire interne (`/home` sur la liseuse) apparaît
-   comme un disque. Sinon, voir [docs/usb.md](docs/usb.md).
-2. Décompresser le paquet KOReader `kindle-legacy` et copier son dossier `koreader/`
-   à la racine du disque (→ `/home/koreader`).
-3. Copier par-dessus le contenu de `koreader-port/` (→ `/home/E60/...` et
-   `/home/koreader/...`), plus `tsp2ev` compilé dans `E60/`.
-4. Vérifier les empreintes **sur le disque USB** avant d'éjecter :
-   `md5sum -c MD5SUMS` (depuis la racine du disque, après y avoir copié `MD5SUMS`). Les
-   fichiers facultatifs non installés (Notes, menu, SSH, telnet) sont signalés comme absents.
-   `Custom/permarun.sh` y est celui de la V1.4 (menu et SSH) ; celui du menu seul est signalé
-   comme différent, son empreinte est dans [docs/menu.md](docs/menu.md).
-   Sur macOS : `md5 -r` puis comparaison.
-5. Menu de démarrage (V1) : copier aussi `menu_e60` (compilé) et `menu_demarrage.sh` dans
-   `E60/`, puis `scripts/Custom/customrun_menu_test.sh` sous le nom `Custom/customrun.sh`
-   (essai unique), et enfin, une fois l'essai validé, `scripts/phase2/permarun.sh` sous
-   le nom `Custom/permarun.sh` (permanent). Détails : [docs/menu.md](docs/menu.md).
-6. Notes (V1.3, facultatif) : copier dans `E60/` `notes_e60` et `tsp2ev_notes` (compilés) et
-   `lancer_notes.sh`. Le menu propose alors le troisième choix. Détails :
-   [docs/notes.md](docs/notes.md#installation).
-7. SSH (V1.4, facultatif) : construire `dropbear`, créer une clé, l'autoriser depuis telnet,
-   puis retirer telnet du démarrage. Détails : [docs/ssh.md](docs/ssh.md#installation).
-8. Pour la console telnet seule (sans menu) : copier `scripts/Custom/customrun.sh` et
-   `telnet.sh` dans `Custom/`.
-9. Éjecter proprement, redémarrer la liseuse.
+1. Connect the e-reader over USB, with Wi-Fi off: the internal memory (`/home` on the e-reader) appears
+   as a disk. If not, see [docs/en/usb.md](docs/en/usb.md).
+2. Unpack the KOReader `kindle-legacy` package and copy its `koreader/` folder
+   to the root of the disk (→ `/home/koreader`).
+3. Copy the contents of `koreader-port/` over it (→ `/home/E60/...` and
+   `/home/koreader/...`), plus the compiled `tsp2ev` into `E60/`.
+4. Check the checksums **on the USB disk** before ejecting:
+   `md5sum -c MD5SUMS` (from the root of the disk, after copying `MD5SUMS` there). Optional
+   files that are not installed (Notes, menu, SSH, telnet) are reported as missing.
+   The `Custom/permarun.sh` listed there is the V1.4 one (menu and SSH); the menu-only one is reported
+   as different, its checksum is in [docs/en/menu.md](docs/en/menu.md).
+   On macOS: `md5 -r`, then compare.
+5. Boot menu (V1): also copy `menu_e60` (compiled) and `menu_demarrage.sh` into
+   `E60/`, then `scripts/Custom/customrun_menu_test.sh` under the name `Custom/customrun.sh`
+   (one-time test), and finally, once the test is validated, `scripts/phase2/permarun.sh` under
+   the name `Custom/permarun.sh` (permanent). Details: [docs/en/menu.md](docs/en/menu.md).
+6. Notes (V1.3, optional): copy `notes_e60` and `tsp2ev_notes` (compiled) and
+   `lancer_notes.sh` into `E60/`. The menu then offers the third choice. Details:
+   [docs/en/notes.md](docs/en/notes.md#installation).
+7. SSH (V1.4, optional): build `dropbear`, create a key, authorize it from telnet,
+   then remove telnet from startup. Details: [docs/en/ssh.md](docs/en/ssh.md#installation).
+8. For the telnet console alone (without the menu): copy `scripts/Custom/customrun.sh` and
+   `telnet.sh` into `Custom/`.
+9. Eject properly, restart the e-reader.
 
-## Lancement
+## Starting
 
-**Avec le menu de démarrage (V1)** : allumer la liseuse après une extinction complète
-(appui long) ; après l'écran d'accueil Samsung, le menu apparaît. **Page suivante** (Next) =
-KOReader, **Page précédente** (Prev) = interface Samsung, **Entrée** = Notes (si installé), rien
-pendant 10 s = interface Samsung. Pour ne plus afficher le menu :
-créer le fichier vide `E60/MENU_OFF` sur le disque USB. Journal : `/home/E60/menu.log`.
+**With the boot menu (V1)**: turn on the e-reader after a complete power-off
+(long press); after the Samsung home screen, the menu appears. **Next** =
+KOReader, **Prev** = Samsung interface, **Enter** = Notes (if installed), nothing
+for 10 s = Samsung interface. To stop showing the menu:
+create the empty file `E60/MENU_OFF` on the USB disk. Log: `/home/E60/menu.log`.
 
-**Depuis une console** (`ssh e60`, ou `telnet <IP_DE_LA_LISEUSE>`) :
+**From a console** (`ssh e60`, or `telnet <IP_DE_LA_LISEUSE>`, where the placeholder is the
+e-reader's IP address):
 
 ```sh
 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/null 2>&1 &
 ```
 
-La session est coupée (le Wi-Fi est arrêté pour libérer le stylet). KOReader
-apparaît après quelques secondes. Pour en sortir : menu de KOReader → **Exit** (Quitter) ;
-l'interface Samsung revient d'elle-même. Journal : `/home/E60/koreader.log`.
+The session is cut (Wi-Fi is stopped to free the stylus). KOReader
+appears after a few seconds. To leave it: KOReader menu → **Exit**;
+the Samsung interface comes back by itself. Log: `/home/E60/koreader.log`.
 
-Variante boutons seuls (Wi-Fi et console conservés) :
+Buttons-only variant (Wi-Fi and console kept):
 
 ```sh
 KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/null 2>&1 &
@@ -179,73 +192,73 @@ KO_E60_STYLET=0 setsid nohup sh /home/E60/lancer_koreader.sh </dev/null >/dev/nu
 
 ## Photos
 
-| Menu de démarrage (V1) | Après « Page suivante » | Après « Page précédente » ou 10 s |
+| Boot menu (V1) | After "Next" | After "Prev" or 10 s |
 |---|---|---|
-| <img src="docs/photos/menu_demarrage.jpg" alt="Menu de démarrage" width="240"> | <img src="docs/photos/lancement_koreader.jpg" alt="Lancement de KOReader" width="240"> | <img src="docs/photos/retour_samsung.jpg" alt="Retour à l'interface Samsung" width="240"> |
+| <img src="docs/photos/menu_demarrage.jpg" alt="Boot menu" width="240"> | <img src="docs/photos/lancement_koreader.jpg" alt="KOReader starting" width="240"> | <img src="docs/photos/retour_samsung.jpg" alt="Return to the Samsung interface" width="240"> |
 
-## Feuille de route
+## Roadmap
 
-- ~~**V1** : menu au démarrage « KOReader ou Samsung »~~ : fait (Samsung par défaut après 10 s).
-- ~~**V1.1** : installation permanente du menu (phase 2), test du bouton Prev~~ : fait.
-- Comprendre le démarrage resté bloqué une fois.
-- Niveau de batterie dans KOReader.
-- Mise en veille / réveil.
-- Wi-Fi pendant KOReader (aujourd'hui coupé pour libérer le stylet).
-- Plus tard : gomme du stylet dans KOReader.
-- ~~**V1.2** : premier démarrage d'un second noyau depuis la mémoire vive~~ : fait,
-  expérimental ([docs/noyau.md](docs/noyau.md)).
-- Second noyau : essayer un noyau modifié.
-- ~~**V1.3** : « Notes », écriture au stylet et conversion sur Mac~~ : fait.
-- Notes : confirmer le bout gomme du stylet et l'écriture très rapide ; mesurer le retard visible.
-- ~~**V1.4** : SSH par clé à la place de telnet~~ : fait.
-- SSH : mesurer l'effet de la veille sur la durée d'ouverture du port.
-- Notes, envisagé : reconnaissance ligne par ligne, en comparant plusieurs lectures.
+- ~~**V1**: "KOReader or Samsung" menu at startup~~: done (Samsung by default after 10 s).
+- ~~**V1.1**: permanent installation of the menu (phase 2), test of the Prev button~~: done.
+- Understand the startup that got stuck once.
+- Battery level in KOReader.
+- Sleep / wake.
+- Wi-Fi during KOReader (currently turned off to free the stylus).
+- Later: stylus eraser in KOReader.
+- ~~**V1.2**: first start of a second kernel from RAM~~: done,
+  experimental ([docs/en/noyau.md](docs/en/noyau.md)).
+- Second kernel: try a modified kernel.
+- ~~**V1.3**: "Notes", stylus writing and conversion on a Mac~~: done.
+- Notes: confirm the eraser end of the stylus and very fast writing; measure the visible delay.
+- ~~**V1.4**: key-based SSH instead of telnet~~: done.
+- SSH: measure the effect of sleep on how long the port stays open.
+- Notes, under consideration: line-by-line recognition, comparing several readings.
 
-## Sécurité
+## Safety
 
-Lire [docs/securite.md](docs/securite.md) **avant** toute manipulation. En particulier :
-ne jamais dessiner à l'écran pendant que l'interface Samsung tourne (le menu de démarrage
-attend l'arrêt complet de MainApp avant d'afficher quoi que ce soit), ne jamais
-`kill -9` sur `tsp2ev`, ne jamais toucher aux partitions système (dont
-`/dev/mmcblk0p7`, le noyau de secours) ni aux fichiers de mise à jour du firmware. Le saut vers
-un second noyau (`e60boot`) reste expérimental : il peut figer la liseuse et obliger à retirer la
-batterie ([docs/noyau.md](docs/noyau.md)).
+Read [docs/en/securite.md](docs/en/securite.md) **before** doing anything. In particular:
+never draw on the screen while the Samsung interface is running (the boot menu
+waits for MainApp to stop completely before displaying anything), never
+`kill -9` `tsp2ev`, never touch the system partitions (including
+`/dev/mmcblk0p7`, the fallback kernel) or the firmware update files. The jump to
+a second kernel (`e60boot`) remains experimental: it can freeze the e-reader and force you to remove the
+battery ([docs/en/noyau.md](docs/en/noyau.md)).
 
-Telnet donne un accès root à tout le réseau local, sans mot de passe : préférer SSH
-([docs/ssh.md](docs/ssh.md)). Ne jamais exposer la liseuse à Internet, ni copier une clé privée
-dessus.
+Telnet gives everyone on the local network root access to the e-reader, without a password: prefer SSH
+([docs/en/ssh.md](docs/en/ssh.md)). Never expose the e-reader to the Internet, and never copy a private key
+onto it.
 
-## Crédits
+## Credits
 
-- [KOReader](https://github.com/koreader/koreader) et ses contributeurs : tout le lecteur,
-  le paquet `kindle-legacy` (glibc ≤ 2.5) qui tourne tel quel sur l'E60.
-- Le projet communautaire *e60-open* et la modification « bohwaz » du firmware, qui ont
-  documenté la liseuse et ouvert la porte aux scripts personnels.
-- [Dropbear](https://matt.ucc.asn.au/dropbear/dropbear.html) (Matt Johnston et contributeurs) et
-  [musl](https://musl.libc.org/), pour le serveur SSH.
-- Samsung, pour les sources GPL du noyau (pilotes `s3c_epd`, `s5pc100_tsp` et `mod_usb`), lues pour
-  comprendre les ioctls et le branchement USB.
+- [KOReader](https://github.com/koreader/koreader) and its contributors: the whole reader,
+  and the `kindle-legacy` package (glibc ≤ 2.5), which runs as is on the E60.
+- The *e60-open* community project and the "bohwaz" firmware modification, which
+  documented the e-reader and opened the door to personal scripts.
+- [Dropbear](https://matt.ucc.asn.au/dropbear/dropbear.html) (Matt Johnston and contributors) and
+  [musl](https://musl.libc.org/), for the SSH server.
+- Samsung, for the GPL kernel sources (`s3c_epd`, `s5pc100_tsp` and `mod_usb` drivers), read to
+  understand the ioctls and the USB connection.
 
-## Licence
+## License
 
-AGPL-3.0-or-later (voir [LICENSE](LICENSE)). Les glyphes de police intégrés à `menu_e60`
-(`src/menu_e60/font_data.h`) et à `notes_e60` (`src/notes_e60/police.h`) sont dérivés de DejaVu Sans Bold (licence Bitstream Vera /
-DejaVu, voir [src/menu_e60/FONT_LICENSE.txt](src/menu_e60/FONT_LICENSE.txt)). Les fichiers dérivés de KOReader
-(`koreader-port/koreader/...`, le correctif de `frontend/device.lua`) sont sous AGPL-3.0
-comme KOReader. Voir [koreader-port/README.md](koreader-port/README.md).
+AGPL-3.0-or-later (see [LICENSE](LICENSE)). The font glyphs built into `menu_e60`
+(`src/menu_e60/font_data.h`) and `notes_e60` (`src/notes_e60/police.h`) are derived from DejaVu Sans Bold (Bitstream Vera /
+DejaVu license, see [src/menu_e60/FONT_LICENSE.txt](src/menu_e60/FONT_LICENSE.txt)). The files derived from KOReader
+(`koreader-port/koreader/...`, the `frontend/device.lua` patch) are under AGPL-3.0
+like KOReader. See [koreader-port/README.md](koreader-port/README.md).
 
-Exception : le contenu de `src/noyau/` (modules noyau, tests et correctif du noyau vanilla) est
-une œuvre séparée, sous **GPL-2.0** seulement comme le noyau Linux ; voir
-[src/noyau/LICENSE.GPL-2.0](src/noyau/LICENSE.GPL-2.0). Le correctif du noyau d'essai
-`tests/ssh/noyau_essai_reseau.patch` est aussi sous GPL-2.0.
+Exception: the contents of `src/noyau/` (kernel modules, tests and vanilla kernel patch) are
+a separate work, under **GPL-2.0** only, like the Linux kernel; see
+[src/noyau/LICENSE.GPL-2.0](src/noyau/LICENSE.GPL-2.0). The test kernel patch
+`tests/ssh/noyau_essai_reseau.patch` is also under GPL-2.0.
 
-Dropbear et musl, compilés par `src/ssh/build.sh`, gardent leurs licences permissives (MIT pour
-l'essentiel) : [src/ssh/LICENSE.dropbear](src/ssh/LICENSE.dropbear) et
-[src/ssh/LICENSE.musl](src/ssh/LICENSE.musl). `src/ssh/e60.patch` suit la licence de Dropbear.
+Dropbear and musl, compiled by `src/ssh/build.sh`, keep their permissive licenses (MIT for
+the most part): [src/ssh/LICENSE.dropbear](src/ssh/LICENSE.dropbear) and
+[src/ssh/LICENSE.musl](src/ssh/LICENSE.musl). `src/ssh/e60.patch` follows the Dropbear license.
 
-## Avertissement
+## Disclaimer
 
-Projet personnel, **sans garantie**. Vous l'utilisez **à vos risques et périls** : une
-erreur de manipulation peut figer la liseuse (retrait de la batterie nécessaire) ou, en
-cas de non-respect des règles de sécurité, l'endommager. Ce projet n'est affilié ni à
-Samsung, ni au projet KOReader.
+Personal project, **without warranty**. You use it **at your own risk**: a
+handling mistake can freeze the e-reader (battery removal required) or, if
+the safety rules are not followed, damage it. This project is not affiliated with
+Samsung or with the KOReader project.

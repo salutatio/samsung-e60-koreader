@@ -1,5 +1,7 @@
 # Exploration du noyau (expérimental)
 
+*English version: [en/noyau.md](en/noyau.md)*
+
 > **ATTENTION : expérimental, à vos risques.** Un second noyau a été démarré depuis la mémoire
 > vive **deux fois sur deux** (`e60boot` v0.5, 22 décembre 2026).
 > Une version précédente (v0.3) avait **figé l'appareil** : il avait fallu **retirer la
@@ -43,7 +45,7 @@ Partitions du noyau (en-têtes lus sur la liseuse) :
 
 | Partition | Contenu | Règle |
 |---|---|---|
-| `mmcblk0p6` | uImage Linux 2.6.29.4, 1 692 764 octets : noyau normal, identique au `kernel.bin` de *e60-open* | lecture seule |
+| `mmcblk0p6` | uImage Linux 2.6.29.4, 1 692 828 octets, en-tête compris : noyau normal, identique au `kernel.bin` de *e60-open* | lecture seule |
 | `mmcblk0p7` | uImage de 1 162 620 octets : **noyau de secours** | **ne jamais y toucher** |
 
 ## K2 : les sources

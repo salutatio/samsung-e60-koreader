@@ -1,5 +1,7 @@
 # Journal des tests (chronologique)
 
+*English version: [en/journal.md](en/journal.md)* (summary)
+
 Étapes du projet, du 21 au 23 décembre 2026 (V0, V1, V1.1, V1.2, V1.3 puis V1.4). Les sections « Résultats détaillés » sont
 reprises du journal de test tenu pendant les essais.
 

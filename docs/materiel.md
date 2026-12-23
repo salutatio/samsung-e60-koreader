@@ -1,5 +1,7 @@
 # Matériel et système de la Samsung E60
 
+*English version: [en/materiel.md](en/materiel.md)*
+
 Faits relevés sur l'appareil (console telnet, mode de secours, USB) ou lus dans les sources
 GPL de Samsung. Les points déduits sont signalés comme tels.
 

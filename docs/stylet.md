@@ -1,5 +1,7 @@
 # Stylet : pilote `s5p_tsp` et pont `tsp2ev`
 
+*English version: [en/stylet.md](en/stylet.md)*
+
 Le numériseur Hanwang de l'E60 n'est pas un périphérique evdev : il passe par un pilote
 propriétaire (`s5pc100_tsp.c`, source GPL Samsung). `tsp2ev` (`src/tsp2ev/tsp2ev.c`,
 C sans libc) le lit et produit des événements `input_event` standard dans une FIFO que

@@ -1,5 +1,7 @@
 # Menu de démarrage « KOReader, Samsung ou Notes » (V1, troisième choix en V1.3)
 
+*English version: [en/menu.md](en/menu.md)*
+
 À chaque démarrage complet, après l'écran d'accueil Samsung, la liseuse affiche un menu :
 
 - bouton **Page suivante** (Next) → **KOReader** ;

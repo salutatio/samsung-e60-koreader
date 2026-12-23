@@ -1,5 +1,7 @@
 # Notes : écriture au stylet (V1.3)
 
+*English version: [en/notes.md](en/notes.md)*
+
 « Notes » transforme la liseuse en carnet : on écrit et on dessine au stylet, les pages sont
 enregistrées toutes seules, et un script pour Mac les convertit en texte, Word et PDF **sans
 connexion**. On l'ouvre depuis le menu de démarrage ([menu.md](menu.md)).

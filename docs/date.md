@@ -1,5 +1,7 @@
 # Date et heure : correction de l'horloge RTC
 
+*English version: [en/date.md](en/date.md)*
+
 ## Symptôme
 
 La date système (`date`) était en **2015** après chaque redémarrage, alors que

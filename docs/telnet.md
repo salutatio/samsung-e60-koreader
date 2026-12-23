@@ -1,5 +1,7 @@
 # Console telnet (sans flasher)
 
+*English version: [en/telnet.md](en/telnet.md)*
+
 > Depuis la V1.4, telnet est remplacé par **SSH** ([ssh.md](ssh.md)). Il ne sert plus qu'à installer
 > SSH et de secours. Ce document décrit aussi le mécanisme de démarrage, commun aux deux.
 
